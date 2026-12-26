@@ -84,7 +84,7 @@ function readout(pen) {
   if (pen > a.dots0 && pen < a.dots1 + 60) t = `${Math.round(175 * clamp((pen - a.dots0) / (a.dots1 - a.dots0)))}${P.small ? '\u00a0/\u00a0175' : ' of 175 molecules'}`;
   else if (pen > a.split - 60 && pen < a.band0) { const n = P.pens(Math.max(pen, a.split - 1)).length; t = `${n} sensor${n > 1 ? 's' : ''}`; }
   else if (pen > a.slices && pen < a.spread0) { const n = P.slices.filter(s => pen > s.y - s.h / 2).length; t = `${P.small ? '' : 'slice '}${Math.max(1, n)} of ${P.slices.length}`; }
-  if (far - pen > 70) t = ''; if (t && e.textContent !== t) e.textContent = t; e.classList.toggle('on', !!t); $('clock').style.opacity = far - pen > 70 || pen > a.end || introEnd || (P.W < 380 && t) ? 0 : 1;
+  if (far - pen > 70) t = ''; if (t && e.textContent !== t) e.textContent = t; e.classList.toggle('on', !!t); $('clock').style.opacity = far - pen > 70 || tKnown !== null || introEnd || (P.W < 380 && t) ? 0 : 1;
 }
 /* The needle on the scale plate says where you are */
 const items = [...document.querySelectorAll('#plate a')];
