@@ -2,7 +2,7 @@
    The recording never leaves the browser. */
 'use strict';
 {
-const $ = id => document.getElementById(id), { STEP, INK, clamp, smooth, lerp } = Paper;
+const $ = id => document.getElementById(id), { STEP, HOUR, INK, clamp, smooth, lerp } = Paper;
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const strip = $('strip'), armCv = $('arm'), ax = armCv.getContext('2d'), dotCv = $('dots'), dc = dotCv.getContext('2d');
 const TILE = 900, born = performance.now(), clock = () => performance.now() - born;
@@ -10,8 +10,9 @@ const secs = ms => { const s = Math.max(1, Math.round(ms / 1000)); return s < 60
 const mmss = ms => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 
 let P, W = 0, vh = 0, PEN = 0, pv = 0, dpr = 1, tiles = [], left = 0, far = 0, firstPen = 0, shape = '';
-let lastY = 0, lastT = 0, speed = 0, moved = 0, asked = false, introEnd = 0, chapter = -1, stops = [], lastDots = NaN, room = 0;
+let lastY = 0, lastT = 0, speed = 0, moved = 0, asked = false, introEnd = 0, chapter = -1, stops = [], lastDots = NaN;
 let tFail = null, tDet = null, tKnown = null, tCaught = null; // ms since the page opened
+const waits = [...strip.querySelectorAll('.wait')], hours = waits.map(e => { const [h, m] = e.firstElementChild.textContent.split(' h '); return +h + m / 60; }); // "3 h 56" is 3.93
 const log = []; // how fast the visitor was scrolling, for the last chart
 
 /* ---------- paper ---------- */
@@ -20,7 +21,7 @@ const canvas = (cv, w, h) => { cv.width = Math.round(w * dpr); cv.height = Math.
 
 function layout() {
   const old = P, h = id => $(id).offsetHeight; W = strip.clientWidth; vh = innerHeight; dpr = Math.min(devicePixelRatio || 1, 2);
-  P = Paper.make(W, { hero: h('top'), noise: h('noise'), sensor: h('sensor'), stream: h('stream'), model: h('model') });
+  P = Paper.make(W, { hero: h('top'), noise: h('noise'), sensor: h('sensor'), stream: h('stream'), model: h('model') }, hours);
   if (old) { for (let g = 0; g < P.N; g++) P.amp[g] = old.amp[Math.round(g * (old.N - 1) / (P.N - 1))]; far = Math.floor(far / old.at.end * P.at.end / STEP) * STEP; }
   PEN = Math.round(clamp(vh * .775, 320, vh - 120)); if (!introEnd) pv = PEN; firstPen = firstPen || PEN; left = strip.getBoundingClientRect().left;
   tiles.forEach(c => c.remove()); tiles = [];
@@ -37,12 +38,17 @@ function pin() { for (const t of document.querySelectorAll('.scene .txt')) { t.s
 /* Notes on the paper: where they sit and when the pen reaches them */
 const notes = {};
 function place() {
-  const a = P.at, s = P.small, tight = matchMedia('(max-width:1099px)').matches, set = (k, x, y, on = y, right) => { const e = strip.querySelector(`[data-k=${k}]`); e.style.top = y + 'px'; e.style.left = right ? 'auto' : x + 'px'; e.style.right = right ? W - x + 'px' : 'auto'; notes[k] = { e, on }; };
+  const a = P.at, s = P.small, tight = matchMedia('(max-width:1099px)').matches, set = (k, x, y, on, right) => { const e = strip.querySelector(`[data-k=${k}]`); e.style.top = y + 'px'; e.style.left = right ? 'auto' : x + 'px'; e.style.right = right ? W - x + 'px' : 'auto'; notes[k] = { e, on: on ?? y + e.offsetHeight - 14 }; }; // a text shows once the arm is below it
   set('hint', 12, firstPen + 48, 0); set('axisx', 12, a.dots0 - 56); set('axisy', 12, a.dots0 - 32); set('cloud', 12, a.dots1 + 26);
-  set('blocked', P.tubeX(a.blocked) + (W < 90 ? 9 : s ? 12 : 24), a.blocked - (s ? 8 : 11));
-  set('early', P.pressure(a.early) + (s ? 11 : 20), a.early - (s ? 8 : 11)); set('late', P.pressure(a.late) - (s ? 13 : 32), a.late - (s ? 20 : 14), a.late, true);
-  set('drawn1', 12, a.late + 48); set('drawn2', 12, a.spread0 - 4, a.spread0); const f = P.flagged; set('flag', -44, f.y - 60, f.y + f.h / 2, true);
-  const g = $('gap'); g.style.left = (s ? W - g.firstElementChild.offsetWidth / 2 - 1 : W * .945) + 'px'; g.style.top = a.early + 'px'; room = notes.early.e.offsetHeight + 14; // the hours wait until they fit under "New alarm"
+  /* The pump. Texts start beside the tube, and the block falls on a line of the paper: from there, a big square is a night of eight hours */
+  const x = P.side + P.reach, up = s ? 8 : 11, names = matchMedia('(min-width:1280px)').matches; strip.style.backgroundPositionY = a.blocked % 100 + 'px'; $('nights').style.top = a.blocked + 'px';
+  set('blocked', x, a.blocked + (s ? 3 : 5), a.blocked); set('real', W * .54, a.tube + 8); set('never', x, a.last + (s ? 13 : 16));
+  for (const [k, h] of [['night1', 0], ['night2', 24]]) { const y = a.blocked + h * HOUR + (h ? (s ? 3 : 10) : s ? 80 : names ? 10 : 50); set(k, s ? x : names ? 12 : W - 8, y, undefined, !s && !names); } // the nights stand on the free side: the pumps' names take the right one
+  waits.forEach((e, i) => { const w = P.waits[i]; e.style.left = x + 'px'; e.style.top = w.text - up + 'px'; notes[`wait${i}`] = { e, on: Math.max(w.y, w.text) }; });
+  Object.assign($('houston').style, { top: a.dry + 24 + 'px', height: a.late - a.dry + 46 + 'px' }); set('city', x, a.dry + 32);
+  set('early', x, 0, a.early); notes.early.e.style.top = a.early + up - notes.early.e.offsetHeight + 'px'; // two lines on a phone: they end beside the dot
+  set('late', x, a.late - up); set('gain', x, s ? (a.early + a.late) / 2 - 12 : a.late - up + notes.late.e.offsetHeight + 3, s ? a.late : undefined);
+  set('drawn2', 12, a.spread0 - 4, a.spread0); const f = P.flagged; set('flag', -44, f.y - 60, f.y + f.h / 2, true);
   const st = P.top.stream; Object.assign($('lanes').style, { top: a.lanes - st + 'px', height: P.top.model - a.lanes + 'px' }); $('here').style.top = a.fail - st - (tight ? 8 : 12) + 'px';
 }
 
@@ -65,7 +71,6 @@ function frame(now) {
   if (tKnown === null && pen >= a.end) confess();
   const d = clamp(pen, a.dots0 - 20, a.dots1 + 340); if (d !== lastDots) { lastDots = d; dc.setTransform(dpr, 0, 0, dpr, 0, 0); dc.clearRect(0, 0, W, dotCv.height); dc.translate(0, 16 - a.dots0); P.dots(dc, still ? 1e6 : pen, still ? 1e6 : far); }
   for (const k in notes) notes[k].e.classList.toggle('on', k === 'hint' ? !introEnd && far < firstPen + 44 : far >= notes[k].on);
-  const g = $('gap'), f = clamp((far - a.early) / (a.late - a.early)), tall = f * (a.late - a.early); g.classList.toggle('on', f > 0); g.classList.toggle('done', f === 1); if (f) { const hours = g.lastElementChild; g.style.height = tall + 'px'; hours.textContent = (f < 1 ? '+' : '') + (3.7 * f).toFixed(1) + ' h'; hours.style.visibility = tall < room ? 'hidden' : ''; }
   drawArm(pen, now); index(pen, y); readout(pen); later(y);
   if (y !== shape) { shape = y; moved = now; } if (!still && (introEnd || now - moved < 5000) && pen < a.end + 200) ask();
 }
@@ -78,10 +83,11 @@ function drawArm(pen, now) {
   ax.beginPath(); ax.moveTo(Math.min(...xs) - (P.small ? 8 : 14), 25); ax.lineTo(armCv.width / dpr + 40, 25); ax.stroke();
   ax.beginPath(); for (const x of xs) { ax.moveTo(x + shake, 0); ax.lineTo(x + half, tall); ax.lineTo(x + half, 22); ax.lineTo(x - half, 22); ax.lineTo(x - half, tall); ax.closePath(); } ax.fill();
 }
-/* A live counter under the arm: molecules, sensors, slices */
+/* A live counter under the arm: molecules, hours without an alarm, sensors, slices */
 function readout(pen) {
   const a = P.at, e = $('count'); let t = '';
   if (pen > a.dots0 && pen < a.dots1 + 60) t = `${Math.round(175 * clamp((pen - a.dots0) / (a.dots1 - a.dots0)))}${P.small ? '\u00a0/\u00a0175' : ' of 175 molecules'}`;
+  else if (pen > a.blocked && pen < a.dry) { const mute = P.waits.filter(w => pen < w.y).length; t = `hour ${Math.floor((pen - a.blocked) / HOUR)}${P.small ? '' : `, ${mute ? `${mute} of ${P.waits.length}` : 'one run'} still silent`}`; }
   else if (pen > a.split - 60 && pen < a.band0) { const n = P.pens(Math.max(pen, a.split - 1)).length; t = `${n} sensor${n > 1 ? 's' : ''}`; }
   else if (pen > a.slices && pen < a.spread0) { const n = P.slices.filter(s => pen > s.y - s.h / 2).length; t = `${P.small ? '' : 'slice '}${Math.max(1, n)} of ${P.slices.length}`; }
   if (far - pen > 70) t = ''; if (t && e.textContent !== t) e.textContent = t; e.classList.toggle('on', !!t); $('clock').style.opacity = far - pen > 70 || tKnown !== null || introEnd || (P.W < 380 && t) ? 0 : 1;
