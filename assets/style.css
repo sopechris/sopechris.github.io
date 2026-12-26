@@ -65,7 +65,7 @@ h3 a,.posts a,.mail a{display:inline-block;padding:10px 0;margin:-10px 0}
 .hint{width:250px}[data-k=cloud]{width:190px}
 .aside{width:134px;text-align:right;color:#fff}
 #gap{position:absolute;width:0;opacity:0;z-index:2}#gap.on{opacity:1}
-#gap i{position:absolute;inset:0 -9px;border:solid var(--ink);border-width:2px 0;background:linear-gradient(90deg,#0000 8px,var(--ink) 8px 10px,#0000 10px)}
+#gap i{position:absolute;inset:0 -9px;border:solid var(--ink);border-width:2px 0;background:linear-gradient(var(--ink) 0 0) 50%/2px 100% no-repeat}
 #gap b{position:absolute;right:18px;bottom:0;font:700 16px/1 var(--lab);white-space:nowrap;background:#fff;padding:3px 5px}
 #gap.done b{bottom:50%;transform:translateY(50%)}
 
@@ -165,7 +165,7 @@ footer{grid-column:1/-1;margin-top:72px;font-size:16px}
   h1{font-size:min(9.7vw,calc((100vw - 120px)*.148))}h2{font-size:33px}h3{font-size:24px}.lead{font-size:19px}.meta,.refs{font-size:16px}.scene .txt{top:calc(var(--plate) + 22px);gap:14px}
   #top .txt{padding-top:calc(var(--plate) + 20px)}#top .lead{margin-top:14px;font-size:18px}#top .keys{margin-top:18px}.name{font-size:25px;margin-bottom:14px;gap:12px}.odo i{width:15px;height:22px;font-size:14px;line-height:22px}.odo{font-size:13px}
   .keys a{padding:12px 12px 11px}.keys :is(svg,img){height:32px;width:auto;margin-bottom:9px}.keys b{font-size:23px}.keys span{font-size:13px}
-  .in{padding-left:20px;padding-right:20px}.ahead{display:none}#clock,#count{right:6px;left:auto;font-size:14px;padding:2px 4px}#head{width:calc(100% + 20px)}.lab{font-size:13px;line-height:1.25}#gap b{font-size:13px;right:13px;padding:2px 3px}
+  .in{padding-left:20px;padding-right:20px}.ahead{display:none}#clock,#count{right:6px;left:auto;font-size:14px;padding:2px 4px}#head{width:calc(100% + 20px)}.lab{font-size:13px;line-height:1.25}#gap b{font-size:13px;right:13px;padding:2px 3px}#gap i{inset:0 -4px}
   #strip{background-size:100% 100px,50% 100%,100% 20px,20% 100%,auto}#alert{padding:40px 0 56px}#alert h2{font-size:44px}#alert figure{margin:0 -20px;padding:12px 20px 16px}#game{height:280px}#visit{height:220px}#visit text{font-size:14px}#visit .n{font-size:13.5px}
   #why,#work,#projects,#notes{padding:64px 0 68px}#why,#work{padding-bottom:0}#rematch{padding:60px 0 64px}.btn{font-size:20px;padding:0 18px}
   .star{margin:0 -20px;padding:24px 20px 26px;grid-template-columns:minmax(0,112px) minmax(0,1fr)!important;gap:18px!important}.star h3{font-size:25px}.star ul{grid-template-columns:minmax(0,1fr);gap:15px;margin-top:17px}#stamps{margin-top:30px;gap:34px}#stamps>li{grid-template-columns:112px minmax(0,1fr);gap:18px}#plist{margin-top:30px}#plist li{grid-template-columns:minmax(0,1fr)}#plist svg{height:150px}
