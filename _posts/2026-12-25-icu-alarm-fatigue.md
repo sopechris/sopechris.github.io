@@ -1,6 +1,5 @@
 ---
 layout: note
-draft_note: true
 title: 187 alarms a day is not vigilance
 seo_title: How many alarms does an ICU patient set off in a day?
 description: Alarm fatigue in intensive care, counted. One study found 187 audible alarms per bed and day. Before warning earlier, decide which alarms are truly good.
