@@ -1,0 +1,18 @@
+---
+layout: reading
+---
+<article>
+  <p class="when">{% if page.draft_note %}Draft, {% endif %}<time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%-d %B %Y" }}</time></p>
+  <h1>{{ page.title | escape }}</h1>
+  {% if page.subtitle %}<p class="lead">{{ page.subtitle | escape }}</p>{% endif %}
+{{ content }}
+</article>
+<nav class="more" aria-labelledby="more">
+  <h2 id="more">Read next</h2>
+  <ul>
+  {%- assign same = site.posts | where: "layout", page.layout -%}
+  {%- for n in same %}{% unless n.url == page.url %}
+    <li><a href="{{ n.url | relative_url }}">{{ n.title | escape }}</a></li>{% endunless %}{% endfor %}
+    <li><a href="{{ '/#sensor' | relative_url }}">The insulin pump alarm I worked on in Houston</a></li>
+  </ul>
+</nav>

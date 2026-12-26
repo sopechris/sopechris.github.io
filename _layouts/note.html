@@ -1,0 +1,11 @@
+---
+layout: post
+---
+{{ content }}
+<div class="src">
+  <h2>{% if page.papers.size > 1 %}The papers{% else %}The paper{% endif %}</h2>
+  <ul>{% for p in page.papers %}
+    <li>{{ p.authors }} <a href="{{ p.url }}">{{ p.title }}</a>. {{ p.where }}.{% if p.free %} Free to read.{% endif %}</li>{% endfor %}
+  </ul>
+  <p>{{ page.closing | default: "This is an opinion on other people’s work." }}</p>
+</div>

@@ -1,5 +1,232 @@
 ---
-layout: home
-title: Christian's Website
-subtitle: This is where I will tell the world about me
+layout: null
+permalink: /
 ---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+{% include head.html %}
+<noscript><style>#strip .lab,#gap,#arm,#clock,#visit,#rematch,.odo{display:none}</style></noscript>
+</head>
+<body>
+<nav id="plate" aria-label="Chapters">
+  <a href="#noise" aria-current="true"><b>1</b> <span>Noise</span></a><a href="#sensor"><b>2</b> <span>Sensor</span></a><a href="#stream"><b>3</b> <span>Stream</span></a><a href="#model"><b>4</b> <span>Model</span></a><a href="#alert"><b>5</b> <span>Alert</span></a><a href="#work"><span>Work</span></a>
+  <i id="needle" aria-hidden="true"></i>
+</nav>
+
+<div id="bar"><a href="#top">Christian Dorado</a></div>
+
+<main>
+<div id="story">
+  <div id="strip" aria-hidden="true">
+    <canvas id="dots"></canvas>
+    <p class="lab hint wide" data-k="hint">This line is your visit. Scroll&nbsp;faster and it shakes.</p>
+    <p class="lab wide" data-k="axisx">predicted →</p>
+    <p class="lab wide" data-k="axisy">measured ↓</p>
+    <p class="lab note wide" data-k="cloud">One dot per molecule. Drawn to the correlation the model reached, 0.75.</p>
+    <p class="lab" data-k="blocked"><span class="wide">Blocked, say, at bedtime</span><span class="tight">Blocked</span></p>
+    <div id="nights"></div>
+    <p class="lab note wide" data-k="real">Typical alarm times of 11 pump set&#8209;ups, from a 2018 study.</p>
+    <p class="lab note" data-k="night1">Night 1<span class="wide"><br>8 hours</span></p>
+    <p class="lab note" data-k="night2">Night 2</p>
+    {%- for r in site.data.occlusion %}
+    <p class="lab wait"><b>{{ r.median }}</b><span class="wide">{{ r.name }}</span></p>
+    {%- endfor %}
+    <p class="lab note" data-k="never"><span class="wide">One run never raised an alarm.</span><span class="tight">One run:<br><b>never</b></span></p>
+    <div id="houston"></div>
+    <p class="lab note" data-k="city"><span class="wide">Houston: recorded data from 40 patients</span><span class="tight">Houston</span></p>
+    <p class="lab" data-k="early"><span class="wide">The new alarm</span><span class="tight">New alarm</span></p>
+    <p class="lab" data-k="gain"><b>3.7 h</b><span class="wide"> earlier, on average</span></p>
+    <p class="lab" data-k="late"><span class="wide">The pump’s own alarm</span><span class="tight">Pump’s alarm</span></p>
+    <p class="lab wide aside" data-k="flag">Slice 5 of 12 looks suspicious. The scan is still running.</p>
+    <p class="lab note wide" data-k="drawn2">Real slices, made&#8209;up finding</p>
+  </div>
+
+  <header id="top" class="scene">
+    <div class="txt">
+      <h1><span class="name"><img src="{{ '/assets/portrait.jpg' | relative_url }}" width="440" height="484" alt="" fetchpriority="high"><span>Christian Dorado <b>AI and live data, mostly&nbsp;for&nbsp;health</b></span></span> Something fails. <br>How long until <br>someone knows?</h1>
+      <p class="lead">I’m a physicist. I use <b>machine learning on real&#8209;time data</b> to close that gap. In Houston we did it for insulin pumps, and <b>DEKA acquired the technology</b>.</p>
+      <nav class="keys" aria-label="Links">
+        <a href="{{ '/cv/' | relative_url }}"><svg viewBox="0 0 48 48" data-d="cv" aria-hidden="true"></svg><b>CV</b><span>Web and PDF</span></a>
+        <a href="https://github.com/sopechris"><img src="{{ '/assets/github.svg' | relative_url }}" width="38" height="38" alt=""><b>GitHub</b><span>Code and thesis</span></a>
+        <a href="https://www.linkedin.com/in/christiandorado/"><img src="{{ '/assets/linkedin.svg' | relative_url }}" width="33" height="38" alt=""><b>LinkedIn</b><span>Jobs and dates</span></a>
+        <a href="mailto:cdoradocerrato@gmail.com"><svg viewBox="0 0 48 48" data-d="mail" aria-hidden="true"></svg><b>Email</b><span>Write to me</span></a>
+      </nav>
+      <p class="meta tight">The line on the right is your visit. Scroll faster and it shakes.</p>
+      <ul class="ahead" aria-label="What comes next">
+        <li><a href="#noise"><svg viewBox="0 0 120 76" data-d="molecules" aria-hidden="true"></svg>175 molecules</a></li>
+        <li><a href="#sensor"><svg viewBox="0 0 120 76" data-d="device" aria-hidden="true"></svg>An insulin pump</a></li>
+        <li><a href="#stream"><svg viewBox="0 0 120 76" data-d="tree" aria-hidden="true"></svg>64 sensors</a></li>
+        <li><a href="#model"><svg viewBox="0 0 120 76" data-d="scan" aria-hidden="true"></svg>A CT scan</a></li>
+        <li><a href="#alert"><svg viewBox="0 0 120 76" data-d="lamp" aria-hidden="true"></svg>An alarm</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <section id="noise" class="scene">
+    <div class="txt">
+      <h2>First you learn to doubt the signal.</h2>
+      <p>Physics degree at the University of the Basque Country. For my thesis I trained a <b>Random Forest on 175 molecules</b> to predict how strongly each one blocks a potassium channel. On molecules it had not seen, its predictions reached a correlation of <b>0.75</b> with the measured values and explained about half of the variation.</p>
+      <p class="refs"><a href="https://github.com/sopechris/KCNK2_inhib">Read the thesis (2022)</a></p>
+      <p class="meta tight">One dot per molecule: scattered at first, then in order, to the thesis’s correlation of 0.75.</p>
+    </div>
+  </section>
+
+  <section id="sensor" class="scene">
+    <div class="txt">
+      <h2>Then the signal was someone’s insulin.</h2>
+      <p>At the low rates often used for children, an insulin pump can take from <b>4 to more than 40&nbsp;hours</b> to warn that it is blocked. In Houston I led data science on an alarm built to catch it sooner. On recorded data from a 40&#8209;patient study, it warned <b>3.7&nbsp;hours before the pump did</b>, on average.</p>
+      <p class="meta">Diatech Diabetes and University of Houston, 2024&#8288;–&#8288;2025. DEKA acquired the technology in October 2025.</p>
+      <p class="refs"><a href="https://doi.org/10.1177/19322968251411624">The abstract (2026)</a> <a href="https://www.breakthrought1d.org/for-the-media/press-releases/deka-research-development-completes-acquisition-of-diatech-diabetes-core-assets-and-ip/">The DEKA announcement</a> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6154229/">The 2018 study</a></p>
+      <p class="meta tight">Typical alarm times of 11 pump set&#8209;ups, from a 2018 study, as if blocked at bedtime. Only the pump is drawn.</p>
+    </div>
+  </section>
+
+  <section id="stream" class="scene">
+    <div class="txt">
+      <h2>One sensor is easy. Thousands at&nbsp;once are&nbsp;not.</h2>
+      <p>At Zylk I design and benchmark <b>streaming pipelines</b> with Kafka. They are for RAISE Suite, a Horizon Europe project where <b>the algorithm travels and the data stays home</b>.</p>
+      <p class="meta">R&amp;D Software Developer since November 2025.</p>
+      <p class="refs"><a href="https://dips.soton.ac.uk/projects/raise-suite/">What RAISE Suite does</a> <a href="https://cordis.europa.eu/project/id/101188337">RAISE Suite on CORDIS</a></p>
+    </div>
+    <div id="lanes" aria-hidden="true"></div>
+    <p id="here" hidden><b>It failed here.</b> <span></span> <a href="#alert">Back to the alert</a></p>
+  </section>
+
+  <section id="model" class="scene">
+    <div class="txt">
+      <h2>What if the model starts before the scan ends?</h2>
+      <p>That is my master’s thesis, in progress: reading urgent CT scans <b>before the whole study is ready</b>, so the radiologist sees the most suspicious ones first. Public data only.</p>
+      <p class="meta">MSc in Health Data Science, Universitat Rovira i Virgili, 2025&#8288;–&#8288;2027. The slices on the right are traced from a <a href="https://zenodo.org/records/10047292">public CT</a> (TotalSegmentator, CC&nbsp;BY&nbsp;4.0). The finding is made up.</p>
+      <p class="refs"><a href="{{ '/notes/ai-triage-pulmonary-embolism-ct/' | relative_url }}">My note on AI triage</a></p>
+      <p class="meta tight">The ring marks <span id="ring">slice 4 of 8</span>: the model has seen something and the scan is still running.</p>
+    </div>
+  </section>
+</div>
+
+<section id="alert">
+  <div class="in">
+    <h2 id="said">This page’s signal failed a moment ago.</h2>
+    <p class="lead" id="how">You were reading about Kafka. A small detector running in your browser caught it in <span id="det">1.3</span>&nbsp;s. That gap is what I work on.</p>
+    <figure><svg id="visit" role="img" aria-label="Your visit as a recording: when the signal failed, when the detector noticed and when you found out."></svg></figure>
+    <p class="btns"><a class="btn solid" href="#here" id="show">Show me where</a> <a class="btn" href="mailto:cdoradocerrato@gmail.com">Write to me</a></p>
+    <p class="meta">Simulated signal, timed in your browser. Nothing is sent.</p>
+  </div>
+</section>
+
+<section id="rematch">
+  <div class="in">
+    <h2>Want a rematch?</h2>
+    <p>One signal will stop moving. Tap it as soon as you see it.</p>
+    <p class="btns"><button class="btn solid" id="one">Watch 1 signal</button> <button class="btn" id="many">Watch 64 signals</button></p>
+    <canvas id="game" role="img" aria-label="Moving signals. One of them will stop."></canvas>
+    <p id="score" role="status">Start with one. It is the easy one.</p>
+  </div>
+</section>
+
+<section id="why">
+  <div class="in split">
+    <h2>Why health</h2>
+    <svg id="head" viewBox="0 0 620 400" aria-hidden="true"></svg>
+    <div>
+      <p class="big">When I watched <em>Alien</em> or <em>Elysium</em>, what stayed with me was the machines that heal people.</p>
+      <p>What draws me to this field is that the result is a tool someone actually uses, and that it makes life easier for people who are having a hard time, whether the illness lasts a month or a lifetime.</p>
+      <p>There is also so much left to understand, the brain most of all. Few things fascinate me more than how we work inside, and how much of it we all share.</p>
+    </div>
+  </div>
+</section>
+
+<section id="work">
+  <div class="in">
+    <h2>Work and studies</h2>
+    <ol id="stamps">
+      <li class="star"><svg class="stamp" viewBox="-4 -14 222 270" data-d="houston" role="img" aria-label="A stamp with a dish antenna listening to the Moon"></svg><div><p class="when">Houston, 2024 – 2025</p><h3>An earlier alarm for insulin pumps</h3><p class="role">Data Science Lead, Diatech Diabetes and University of Houston</p><p>When its tube gets blocked, an insulin pump can take hours to say so. I led the data science on an alarm that says it sooner: clinical time series, detection models and large simulations on an HPC cluster.</p></div><ul><li><b>3.7 hours earlier</b> than the pump’s own alarm, on average, over 41 recorded failures from a 40&#8209;patient study. <a href="{{ '/notes/insulin-pump-occlusion-time/' | relative_url }}">Why pumps take so long</a></li><li><b>Published in 2026</b> with the abstracts of the 2025 Diabetes Technology Meeting, with L. Blanco, J. Wilcox and M. Cescon, <a href="https://doi.org/10.1177/19322968251411624">page A483</a> (listed as Christian D. Cerrato).</li><li><b>Acquired by DEKA</b> in October 2025. <a href="https://www.breakthrought1d.org/for-the-media/press-releases/deka-research-development-completes-acquisition-of-diatech-diabetes-core-assets-and-ip/">The announcement</a></li></ul></li>
+      <li><svg class="stamp" viewBox="-4 -14 222 270" data-d="bilbao" role="img" aria-label="A stamp with the hanging bridge over the Bilbao estuary"></svg><div><p class="when">Nov 2025 – now</p><h3>R&amp;D Software Developer, Zylk</h3><p>Streaming data, applied machine learning and edge computing in European and industrial R&amp;D projects.</p></div></li>
+      <li><svg class="stamp" viewBox="-4 -14 222 270" data-d="tarragona" role="img" aria-label="A stamp with a Roman aqueduct"></svg><div><p class="when">2025 – 2027</p><h3>MSc in Health Data Science, Universitat Rovira i Virgili</h3><p>EIT Health Label. My thesis, in progress, is the one about CT scans.</p></div></li>
+      <li><svg class="stamp" viewBox="-4 -14 222 270" data-d="leioa" role="img" aria-label="A stamp with rain making ripples on water"></svg><div><p class="when">2017 – 2022</p><h3>BSc in Physics, University of the Basque Country</h3><p>Thesis with the Bergara Group: <a href="https://github.com/sopechris/KCNK2_inhib">a Random Forest for a potassium channel</a>.</p></div></li>
+    </ol>
+    <p class="langs"><b>Languages:</b> Spanish, English and Basque.</p>
+  </div>
+</section>
+
+<section id="projects">
+  <div class="in">
+    <h2>Projects</h2>
+    <ul id="plist">
+      <li><svg viewBox="0 0 160 110" data-d="robot" aria-hidden="true"></svg><div><h3><a href="https://hackathon.manyagents.es/equipos/pythonisoak">A robot that plays tic-tac-toe</a></h3><p>A robot arm that plays against you and notices when you cheat. Built in 48 hours by a team of five at the Physical AI Hackathon Bilbao, November 2026.</p></div></li>
+      <li><svg viewBox="0 0 160 110" data-d="detector" aria-hidden="true"></svg><div><h3><a href="https://github.com/sopechris/sopechris.github.io/blob/main/assets/page.js">The detector on this page</a></h3><p>A textbook method on a simulated signal: it checks whether the last second and a half moves as much as usual. You can read every line.</p></div></li>
+    </ul>
+  </div>
+</section>
+
+<section id="notes">
+  <div class="in">
+    <h2>Notes</h2>
+    <p class="lead">Short opinions on papers that ask the same question: how long until someone knows?</p>
+    <div class="sheet">
+      <article class="first">
+        <svg viewBox="0 0 640 300" data-d="night" role="img" aria-label="A child sleeps at night. An insulin pump lies on the blanket with its tube blocked."></svg>
+        <h3>The night is shorter than the alarm</h3>
+        <p>How long an insulin pump can take to detect an occlusion, a blocked tube, and why I would follow the trend.</p>
+        <p class="ex">Block the tube of an insulin pump, set it to a very low dose and wait. A team in Germany did exactly that with ten pump systems. At a rate often used in children, the typical wait for the alarm went from about 4 hours to more than 40. The pump waits for a number. What surprised me is how early you can see it coming.</p>
+        {% assign n = site.posts | where: "url", "/notes/insulin-pump-occlusion-time/" | first %}<p class="src">On a paper from 2018.{% if n.draft_note %} Draft, {{ n.date | date: "%B %Y" }}.{% endif %} <a href="{{ '/notes/insulin-pump-occlusion-time/' | relative_url }}">Read the note</a></p>
+      </article>
+      <article>
+        <svg viewBox="0 0 640 300" data-d="museum" role="img" aria-label="Four visitors look at an alarm lamp in a museum case"></svg>
+        <h3>187 alarms a day is not vigilance</h3>
+        <p>On alarm fatigue in intensive care, and how to decide which alarms are truly good.</p>
+        {% assign n = site.posts | where: "url", "/notes/icu-alarm-fatigue/" | first %}<p class="src">On a paper from 2014.{% if n.draft_note %} Draft, {{ n.date | date: "%B %Y" }}.{% endif %} <a href="{{ '/notes/icu-alarm-fatigue/' | relative_url }}">Read the note</a></p>
+      </article>
+      <article>
+        <svg viewBox="0 0 640 300" data-d="queue" role="img" aria-label="CT slices wait in a queue. One of them jumps to the front."></svg>
+        <h3>The AI did not read the scan faster. It moved it up the queue</h3>
+        <p>What three studies on lung clots (pulmonary embolism) say about AI triage, and why I look at the wait.</p>
+        {% assign n = site.posts | where: "url", "/notes/ai-triage-pulmonary-embolism-ct/" | first %}<p class="src">On papers from 2021 and 2023.{% if n.draft_note %} Draft, {{ n.date | date: "%B %Y" }}.{% endif %} <a href="{{ '/notes/ai-triage-pulmonary-embolism-ct/' | relative_url }}">Read the note</a></p>
+      </article>
+    </div>
+    <ul class="posts">
+      {%- for p in site.posts %}{% if p.layout == 'post' %}
+      <li><a href="{{ p.url | relative_url }}">{{ p.title | escape }}</a><span>{{ p.date | date: "%B %Y" }}</span></li>{% endif %}{% endfor %}
+    </ul>
+  </div>
+</section>
+
+
+<section id="contact">
+  <div class="in">
+    <div class="ask">
+    <h2>If you work on something where minutes matter, I’d like to hear about it.</h2>
+    <p class="mail"><a href="mailto:cdoradocerrato@gmail.com">cdoradocerrato@gmail.com</a></p>
+    <nav class="keys three" aria-label="More links">
+      <a href="{{ '/cv/' | relative_url }}"><svg viewBox="0 0 48 48" data-d="cv" aria-hidden="true"></svg><b>CV</b><span>Web and PDF</span></a>
+      <a href="https://github.com/sopechris"><img src="{{ '/assets/github.svg' | relative_url }}" width="38" height="38" alt=""><b>GitHub</b><span>Code and thesis</span></a>
+      <a href="https://www.linkedin.com/in/christiandorado/"><img src="{{ '/assets/linkedin.svg' | relative_url }}" width="33" height="38" alt=""><b>LinkedIn</b><span>Jobs and dates</span></a>
+    </nav>
+    </div>
+    <div class="report">
+      <h3>Your visit, on paper</h3>
+      <dl>
+        <div><dt>{% if site.goatcounter %}Visit no.{% else %}Your visit no.{% endif %}</dt><dd class="odo"{% if site.goatcounter %} data-code="{{ site.goatcounter }}"{% endif %}></dd></div>
+        <div><dt>Time on this page</dt><dd id="r-time">0:00</dd></div>
+        <div><dt>Signals watched</dt><dd id="r-n">64</dd></div>
+        <div><dt>Signals lost</dt><dd>1</dd></div>
+        <div><dt>The detector noticed in</dt><dd id="r-det">1.3&nbsp;s</dd></div>
+        <div><dt id="r-how">You found out in</dt><dd id="r-you">a moment</dd></div>
+      </dl>
+      <svg id="sign" viewBox="-14 -14 486 76" role="img" aria-label="Signed: Christian Dorado"></svg>
+    </div>
+    <footer>No cookies and no tracking. {% if site.goatcounter %}One number goes up when you arrive.{% else %}Your browser counts your own visits.{% endif %} The recording of your visit never leaves this page.</footer>
+  </div>
+</section>
+</main>
+
+<canvas id="arm" aria-hidden="true"></canvas>
+<p id="clock" aria-hidden="true"></p>
+<p id="count" aria-hidden="true"></p>
+<p id="toast" role="status"></p>
+<script src="{{ '/assets/ct.js' | relative_url }}"></script>
+<script src="{{ '/assets/paper.js' | relative_url }}"></script>
+<script src="{{ '/assets/drawings.js' | relative_url }}"></script>
+<script src="{{ '/assets/page.js' | relative_url }}"></script>
+</body>
+</html>

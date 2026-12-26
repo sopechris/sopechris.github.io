@@ -1,103 +1,42 @@
-remote_theme: daattali/beautiful-jekyll@6.0.1
-
 title: Christian Dorado
-author: Christian Dorado
-url-pretty: "sopechris.github.io"
-title-on-all-pages: true
+tagline: physicist in machine learning for health
+description: >-
+  Physicist in machine learning and real-time data for health. I led the data
+  science of an earlier alarm for insulin pumps. Work, projects and short notes.
+url: https://sopechris.github.io
+baseurl: ""
+author:
+  name: Christian Dorado
+  email: cdoradocerrato@gmail.com
+lang: en
+timezone: Europe/Madrid
 
-###############################################
-# --- Navigation bar (CV style) --- #
-###############################################
+# The visit number at the end of the front page. Without this line each browser counts its own
+# visits. With a GoatCounter site code it shows everybody's. GoatCounter also needs "Allow adding
+# visitor counts on your website" switched on.
+# goatcounter: sitecode
 
-navbar-links:
-  About Me: "aboutme"
-
-################
-# --- Avatar --- #
-################
-
-avatar: "/images/christian.jpeg"
-round-avatar: true
-
-#####################################
-# --- Social links (professional) --- #
-#####################################
-
-social-network-links:
-  email: "sopechris@gmail.com"
-  github: sopechris
-  linkedin: christiandorado
-
-#####################################
-# --- General options --- #
-#####################################
-
-share-links-active:
-  twitter: false
-  facebook: false
-  linkedin: true
-  vk: false
-
-post_search: false
-edit_page_button: false
-navbar-var-length: false
-
-######################################
-# --- Clean professional colours --- #
-######################################
-
-page-col: "#FFFFFF"
-text-col: "#2E2E2E"
-link-col: "#0A66C2"        # LinkedIn-like blue
-hover-col: "#084B8A"
-
-navbar-col: "#FFFFFF"
-navbar-text-col: "#2E2E2E"
-navbar-border-col: "#E5E5E5"
-
-footer-col: "#FFFFFF"
-footer-text-col: "#777777"
-footer-link-col: "#2E2E2E"
-footer-hover-col: "#0A66C2"
-
-################
-# --- Misc --- #
-################
-
-timezone: "Europe/Madrid"
 markdown: kramdown
-highlighter: rouge
-permalink: /:title/
-
 kramdown:
   input: GFM
-
-#####################################
-# --- Default layouts --- #
-#####################################
-
-defaults:
-  -
-    scope:
-      path: ""
-    values:
-      layout: "page"
-
-#####################################
-# --- Exclusions --- #
-#####################################
-
-exclude:
-  - CHANGELOG.md
-  - Gemfile
-  - Gemfile.lock
-  - LICENSE
-  - README.md
-  - docs/
-
-#####################################
-# --- Plugins --- #
-#####################################
+permalink: /:title/
 
 plugins:
+  - jekyll-feed
+  - jekyll-redirect-from
   - jekyll-sitemap
+
+defaults:
+  - scope: { path: "", type: posts }
+    values: { layout: post }
+  - scope: { path: "assets" }
+    values: { sitemap: false }
+
+exclude:
+  - CLAUDE.md
+  - CLAUDE.local.md
+  - Gemfile
+  - Gemfile.lock
+  - README.md
+  - checks/
+  - vendor/
