@@ -1,6 +1,5 @@
 ---
 layout: note
-draft_note: true
 title: The night is shorter than the alarm
 seo_title: How long does an insulin pump take to detect an occlusion?
 description: Ten insulin pump systems with a blocked tube took from about 4 hours to more than 40 to warn at 0.1 units an hour. Why I would follow the trend.
