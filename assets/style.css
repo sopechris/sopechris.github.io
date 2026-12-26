@@ -7,15 +7,22 @@
 @font-face{font-family:B612;font-weight:400;font-display:swap;src:url(fonts/b612-400.woff2) format("woff2")}
 @font-face{font-family:B612;font-weight:700;font-display:swap;src:url(fonts/b612-700.woff2) format("woff2")}
 @font-face{font-family:Besley;font-weight:800;font-display:swap;src:url(fonts/besley-800.woff2) format("woff2")}
+/* Stand-ins: system letters stretched to the size of the real ones, so no text jumps when those arrive */
+@font-face{font-family:"Barlow stand-in";font-weight:400;src:local("Arial"),local("Roboto");size-adjust:95.6%;ascent-override:104.6%;descent-override:20.9%;line-gap-override:0%}
+@font-face{font-family:"Barlow stand-in";font-weight:600;src:local("Arial Bold"),local("Arial-BoldMT"),local("Roboto Bold");size-adjust:90.7%;ascent-override:110.2%;descent-override:22%;line-gap-override:0%}
+@font-face{font-family:"Semi stand-in";font-weight:700;src:local("Arial Bold"),local("Arial-BoldMT"),local("Roboto Bold");size-adjust:83.5%;ascent-override:119.8%;descent-override:24%;line-gap-override:0%}
+@font-face{font-family:"B612 stand-in";font-weight:400;src:local("Arial"),local("Roboto");size-adjust:110.1%;ascent-override:87.2%;descent-override:22.7%;line-gap-override:0%}
+@font-face{font-family:"B612 stand-in";font-weight:700;src:local("Arial Bold"),local("Arial-BoldMT"),local("Roboto Bold");size-adjust:107.6%;ascent-override:89.2%;descent-override:23.2%;line-gap-override:0%}
+@font-face{font-family:"Besley stand-in";font-weight:800;src:local("Georgia Bold"),local("Georgia-Bold");size-adjust:109.6%;ascent-override:114%;descent-override:39.2%;line-gap-override:0%}
 
 :root{color-scheme:light;
   --ink:#1B1336;--mist:#F2EDFC;--lilac:#DCD0F5;--night:#22164A;--violet:#5B2A9D;--apricot:#FFC9A6;--alarm:#D8261C; /* violet is the signal, orange is Houston, red is the failure */
   --line:#D6CFEA;--fine:#EFECF7;
-  --head:"Barlow Semi","Arial Narrow",Arial,sans-serif;--lab:B612,Verdana,sans-serif;
+  --head:"Barlow Semi","Semi stand-in",Arial,sans-serif;--lab:B612,"B612 stand-in",Verdana,sans-serif;
   --side:max(0px,(100vw - 1440px)/2);--L:calc(var(--side) + 88px);--R:calc(var(--side) + 100px);--W:min(30.6vw,440px);--plate:56px;--edge:26px;--air:80px}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:var(--plate);-webkit-text-size-adjust:100%}
-body{margin:0;color:var(--ink);background:var(--lilac);font:20px/1.5 Barlow,Arial,sans-serif;overflow-x:clip}
+body{margin:0;color:var(--ink);background:var(--lilac);font:20px/1.5 Barlow,"Barlow stand-in",Arial,sans-serif;overflow-x:clip}
 h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0;padding:0}p{text-wrap:pretty}ul,ol{list-style:none}
 h1,h2,h3{font-family:var(--head);font-weight:700}
 h1{font-size:clamp(38px,6.7vw,98px);line-height:.97;letter-spacing:-.018em}
@@ -25,6 +32,7 @@ b,strong{font-weight:600}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 a{color:inherit;text-decoration-thickness:1.5px;text-underline-offset:4px}a:hover{text-decoration-thickness:3px}
 :focus-visible{outline:3px solid currentColor;outline-offset:4px}
+.txt p>b{line-height:0} /* bold letters that arrive late do not stretch their line */
 .lead{font-size:clamp(19px,1.75vw,25px);line-height:1.42;max-width:620px}
 .meta{font-size:17px}.refs{font-size:17px;display:flex;flex-wrap:wrap;gap:0 22px}.refs a{display:inline-block;padding:10px 0}
 h3 a,.posts a,.mail a{display:inline-block;padding:10px 0;margin:-10px 0}
@@ -126,7 +134,7 @@ html.set .mark:not(.hit) :is(path,circle){stroke-dashoffset:1}html.set .mark:not
 #notes{background:var(--lilac)}#notes .lead{margin-top:16px}
 .sheet{background:#fff;margin-top:38px;padding:36px 38px 40px;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:38px 44px}
 .first{grid-row:1/3}.sheet article>svg{display:block;width:100%;background:var(--mist);margin-bottom:18px}
-.sheet h3{font:800 24px/1.14 Besley,Georgia,serif;letter-spacing:-.012em}.first h3{font-size:clamp(33px,3.9vw,56px);line-height:1.04;letter-spacing:-.022em}
+.sheet h3{font:800 24px/1.14 Besley,"Besley stand-in",Georgia,serif;letter-spacing:-.012em}.first h3{font-size:clamp(33px,3.9vw,56px);line-height:1.04;letter-spacing:-.022em}
 .sheet p{margin-top:10px;font-size:18px;line-height:1.42}.first p{font-size:21px}.first h3+p{margin-top:16px}.sheet .ex{font-size:19px;line-height:1.5;margin-top:16px;padding-top:16px;border-top:1px solid var(--ink)}.sheet .src{font-size:16px}.sheet .src a{white-space:nowrap;font-weight:600}
 .sheet article{position:relative}.sheet .src a::after{content:"";position:absolute;inset:0}.sheet article:hover h3{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px} /* the whole piece opens the note */
 .posts{display:grid;gap:14px;margin-top:40px}.posts li{display:flex;flex-wrap:wrap;gap:0 24px;justify-content:space-between}.posts span{font:400 15px/2 var(--lab)}
