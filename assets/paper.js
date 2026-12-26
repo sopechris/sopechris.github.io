@@ -12,7 +12,7 @@ const Paper = (() => {
   const wander = (n, seed, pull, kick) => { const r = rng(seed), out = new Float32Array(n); let v = 0; for (let i = 0; i < n; i++) out[i] = v += -pull * v + kick * normal(r); return out; };
 
   const INK = { paper: '#FFFFFF', ink: '#1B1336', trace: '#5B2A9D', ghost: '#C9BFE3', alarm: '#D8261C',
-    pens: ['#5B2A9D', '#C2570C', '#9A7BD6', '#1B1336'], pump: ['#C2570C', '#FFE7D8', '#FFC08F'], film: ['#5B2A9D', '#EFE8FD', '#C6B3EC'] }; // line, body, filling
+    pens: ['#5B2A9D', '#B14FC5', '#9A7BD6', '#1B1336'], pump: ['#C2570C', '#FFE7D8', '#FFC08F'], film: ['#5B2A9D', '#EFE8FD', '#C6B3EC'] }; // line, body, filling
   const inkOf = j => (j ^ (j >> 2) ^ (j >> 4)) & 3; // a recorder with four inks: neighbours never share one
 
   /* W: width of the strip. H: height of each scene, as laid out by the page. */
