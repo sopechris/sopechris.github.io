@@ -23,7 +23,7 @@ function layout() {
   const old = P, h = id => $(id).offsetHeight; W = strip.clientWidth; vh = innerHeight; dpr = Math.min(devicePixelRatio || 1, 2);
   P = Paper.make(W, { hero: h('top'), noise: h('noise'), sensor: h('sensor'), stream: h('stream'), model: h('model') }, hours);
   if (old) { for (let g = 0; g < P.N; g++) P.amp[g] = old.amp[Math.round(g * (old.N - 1) / (P.N - 1))]; far = Math.floor(far / old.at.end * P.at.end / STEP) * STEP; }
-  PEN = Math.round(clamp(vh * .775, 320, vh - 120)); if (!introEnd) pv = PEN; firstPen = firstPen || PEN; left = strip.getBoundingClientRect().left;
+  PEN = Math.round(Math.max(Math.min(vh * .775, vh - 120), Math.min(320, vh - 78))); /* a phone on its side can be 280 px high */ if (!introEnd) pv = PEN; firstPen = firstPen || PEN; left = strip.getBoundingClientRect().left;
   tiles.forEach(c => c.remove()); tiles = [];
   for (let k = 0; k * TILE < P.at.end; k++) { const c = document.createElement('canvas'); canvas(c, W, Math.min(TILE, P.at.end - k * TILE)); c.style.top = k * TILE + 'px'; strip.insertBefore(c, dotCv); tiles.push(c); }
   const a = P.at; onTiles(a.slices, a.spread0, c => P.ghosts(c, a.slices, a.spread0));
@@ -210,6 +210,6 @@ function begin() {
   visits(); if (still) { advance(P.at.end, 1); document.body.classList.add('still'); } if (still || !introEnd) pv = PEN; tickClock(); setInterval(tickClock, 1000); fresh(lots); show(); ask();
 }
 addEventListener('scroll', ask, { passive: true });
-let size = [innerWidth, innerHeight], wait; addEventListener('resize', () => { if (innerWidth === size[0] && Math.abs(innerHeight - size[1]) < 170) return; clearTimeout(wait); wait = setTimeout(() => { size = [innerWidth, innerHeight]; layout(); if (!play) { fresh(lots); show(); } }, 120); });
+let size = [innerWidth, innerHeight], wait; addEventListener('resize', () => { if (innerWidth === size[0] && Math.abs(innerHeight - size[1]) < 170 && innerHeight >= PEN + 78) return; clearTimeout(wait); wait = setTimeout(() => { size = [innerWidth, innerHeight]; layout(); if (!play) { fresh(lots); show(); } }, 120); });
 (document.fonts?.ready ?? Promise.resolve()).then(begin);
 }

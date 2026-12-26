@@ -10,7 +10,7 @@ from playwright.sync_api import sync_playwright
 args = [a for a in sys.argv[1:] if not a.startswith('--')]
 BASE = (args[0] if args else 'http://127.0.0.1:4000').rstrip('/')
 QUICK = '--quick' in sys.argv
-SIZES = [(1440, 900), (390, 844)] if QUICK else [(1920, 1080), (1440, 900), (1366, 657), (1280, 720), (1185, 657), (820, 1100), (390, 844), (390, 664), (360, 640)]
+SIZES = [(1440, 900), (390, 844)] if QUICK else [(1920, 1080), (1440, 900), (1366, 657), (1280, 720), (1185, 657), (820, 1100), (390, 844), (390, 664), (360, 640), (750, 280)] # the last one is an iPhone on its side, with Safari's bars
 
 # Every line of visible text as a box. Two boxes of different blocks must not touch.
 OVERLAPS = '''() => {
@@ -70,6 +70,7 @@ with sync_playwright() as p:
     for size in SIZES:
         for path in sorted(seen):
             page, where = visit(path, size); page.wait_for_timeout(1900 if path == '/' else 200); end = page.evaluate('document.documentElement.scrollHeight')
+            if path == '/' and page.evaluate("document.getElementById('arm').getBoundingClientRect().top + 32 > innerHeight"): fail(where, 'the pen is below the screen')
             step = 40 if path == '/' else 300; downs = list(range(0, end - size[1] + step, step)); ups = list(range(end - size[1], 0, -60)) if path == '/' else []
             for y in downs + ups:
                 page.evaluate(f'scrollTo({{top: {y}, behavior: "instant"}})'); page.wait_for_timeout(40)
