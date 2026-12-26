@@ -1,0 +1,9 @@
+{%- comment -%} 187 marks in 24 hours: 1440 / 187 = 7.70 minutes apart {%- endcomment -%}
+<figure class="chart ticks">
+  <figcaption><b>187 alarms in 24 hours</b> Audible alarms for one intensive care bed on an average day, spread evenly: one every 7 minutes and 42 seconds.</figcaption>
+  {%- assign rows = "Midnight,6 am,Noon,6 pm" | split: "," %}
+  {%- for r in rows %}{% assign start = forloop.index0 | times: 360 %}{% assign finish = start | plus: 360 %}
+  <div><span>{{ r }}</span><svg viewBox="0 0 720 30" preserveAspectRatio="none" aria-hidden="true"><path d="{% for i in (0..186) %}{% assign m = i | times: 1440.0 | divided_by: 187 %}{% if m >= start and m < finish %}M{{ m | minus: start | times: 2 | plus: 2 | round: 1 }} 0v30{% endif %}{% endfor %}"/></svg></div>
+  {%- endfor %}
+  <p>The paper gives the daily total, not the hour of each alarm.</p>
+</figure>
