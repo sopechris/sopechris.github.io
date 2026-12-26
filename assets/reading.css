@@ -53,5 +53,5 @@ article a{overflow-wrap:anywhere}article>hr{border:0;border-top:1px solid var(--
   body.reading{background:#fff;padding:0;font-size:10.2pt}.home,.reading footer,.get,.more{display:none!important}.page{margin:0;padding:0;-webkit-mask:none;mask:none}.page article{max-width:none}
   .cv h1{font-size:27pt}.cv .lead{font-size:13.5pt;margin-top:2pt}.cv .reach{font-size:10pt!important;margin-top:5pt}.cv article>p{font-size:10.4pt;line-height:1.42;margin-top:7pt}
   .cv h2{font-size:15pt;margin-top:13pt;padding-top:6pt;border-top-width:1pt;break-after:avoid}.cv h3{font-size:12.4pt;break-after:avoid}.cv section{margin-top:8pt}.cv section .when{font-size:8.8pt;margin:2pt 0 3pt;break-after:avoid}
-  .cv :is(ul,dl,section>p:not(.when)){font-size:10.4pt;line-height:1.4}.cv article ul{margin-top:5pt;padding-left:13pt}.cv li{break-inside:avoid}.cv li+li{margin-top:2.5pt}.cv dl{margin-top:4pt}.cv dl div{grid-template-columns:34mm minmax(0,1fr);padding:1.5pt 0;break-inside:avoid}
+  .cv :is(ul,dl,section>p:not(.when)){font-size:10.4pt;line-height:1.4}.cv article ul{margin-top:5pt;padding-left:13pt}.cv li,.cv article>ul{break-inside:avoid}.cv li+li{margin-top:2.5pt}.cv dl{margin-top:4pt}.cv dl div{grid-template-columns:34mm minmax(0,1fr);padding:1.5pt 0;break-inside:avoid}
 }
