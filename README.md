@@ -23,7 +23,7 @@ bundle exec jekyll serve        # http://127.0.0.1:4000
 | `assets/drawings.js` | stamps, icons and illustrations, as code |
 | `assets/ct.js` | twelve slices traced from a public CT scan |
 | `_posts/` | notes (`layout: note`) and older posts |
-| `_data/occlusion.yml` | the numbers behind the insulin pump chart |
+| `_data/occlusion.yml` | the hours in the insulin pump scene and in the chart of its note |
 | `cv.html` | the CV. `checks/cv.py` prints it to PDF |
 | `checks/check.py` | opens every page at nine sizes and looks for overlaps, errors and dead links |
 

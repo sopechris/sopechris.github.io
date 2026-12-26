@@ -21,6 +21,9 @@ the check sees collisions, not ugliness.
   on canvas tiles of 900 px. Scroll drives the pen. It is never blocked, slowed or snapped.
 - `paper.js` works in paper coordinates and has no DOM: `Paper.make(width, heights)` returns where everything
   sits (`at`) and draws any stretch between two heights. `page.js` decides when.
+- In the pump scene the paper is a clock, 12.5 px an hour, so a big square is a night of eight hours. The hours come
+  from `_data/occlusion.yml`, and the check measures every mark. The Houston part is another study: it keeps the same
+  paper speed, apart from those hours.
 - At `at.fail` one lane goes flat and nothing says so. `confess()` tells the visitor at the end of the story.
 - The detector compares the last 1.5 s of signal with its usual movement. It is a textbook method on purpose.
 - With `prefers-reduced-motion` the whole recording is drawn from the start.

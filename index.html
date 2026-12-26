@@ -24,11 +24,20 @@ permalink: /
     <p class="lab wide" data-k="axisx">predicted →</p>
     <p class="lab wide" data-k="axisy">measured ↓</p>
     <p class="lab note wide" data-k="cloud">One dot per molecule. Drawn to the correlation the model reached, 0.75.</p>
-    <p class="lab" data-k="blocked"><span class="wide">The tube is blocked here</span><span class="tight">Blocked</span></p>
+    <p class="lab" data-k="blocked"><span class="wide">Blocked, say, at bedtime</span><span class="tight">Blocked</span></p>
+    <div id="nights"></div>
+    <p class="lab note wide" data-k="real">Typical alarm times of 11 pump set&#8209;ups, from a 2018 study.</p>
+    <p class="lab note" data-k="night1">Night 1<span class="wide"><br>8 hours</span></p>
+    <p class="lab note" data-k="night2">Night 2</p>
+    {%- for r in site.data.occlusion %}
+    <p class="lab wait"><b>{{ r.median }}</b><span class="wide">{{ r.name }}</span></p>
+    {%- endfor %}
+    <p class="lab note" data-k="never"><span class="wide">One run never raised an alarm.</span><span class="tight">One run:<br><b>never</b></span></p>
+    <div id="houston"></div>
+    <p class="lab note" data-k="city"><span class="wide">Houston: recorded data from 40 patients</span><span class="tight">Houston</span></p>
     <p class="lab" data-k="early"><span class="wide">The new alarm</span><span class="tight">New alarm</span></p>
-    <p class="lab end" data-k="late"><span class="wide">The pump’s own alarm,<br>3.7 h later on average</span><span class="tight">Pump’s own alarm</span></p>
-    <div id="gap"><i></i><b></b></div>
-    <p class="lab note wide" data-k="drawn1">Drawn, not patient data</p>
+    <p class="lab" data-k="gain"><b>3.7 h</b><span class="wide"> earlier, on average</span></p>
+    <p class="lab" data-k="late"><span class="wide">The pump’s own alarm</span><span class="tight">Pump’s alarm</span></p>
     <p class="lab wide aside" data-k="flag">Slice 5 of 12 looks suspicious. The scan is still running.</p>
     <p class="lab note wide" data-k="drawn2">Real slices, made&#8209;up finding</p>
   </div>
@@ -68,8 +77,8 @@ permalink: /
       <h2>Then the signal was someone’s insulin.</h2>
       <p>At the low rates often used for children, an insulin pump can take from <b>4 to more than 40&nbsp;hours</b> to warn that it is blocked. In Houston I led data science on an alarm built to catch it sooner. On recorded data from a 40&#8209;patient study, it warned <b>3.7&nbsp;hours before the pump did</b>, on average.</p>
       <p class="meta">Diatech Diabetes and University of Houston, 2024&#8288;–&#8288;2025. DEKA acquired the technology in October 2025.</p>
-      <p class="refs"><a href="https://doi.org/10.1177/19322968251411624">The abstract (2026)</a> <a href="https://www.breakthrought1d.org/for-the-media/press-releases/deka-research-development-completes-acquisition-of-diatech-diabetes-core-assets-and-ip/">The DEKA announcement</a> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6154229/">Why it takes hours</a></p>
-      <p class="meta tight">The pump and its trace are drawn, not patient data.</p>
+      <p class="refs"><a href="https://doi.org/10.1177/19322968251411624">The abstract (2026)</a> <a href="https://www.breakthrought1d.org/for-the-media/press-releases/deka-research-development-completes-acquisition-of-diatech-diabetes-core-assets-and-ip/">The DEKA announcement</a> <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6154229/">The 2018 study</a></p>
+      <p class="meta tight">Typical alarm times of 11 pump set&#8209;ups, from a 2018 study, as if blocked at bedtime. Only the pump is drawn.</p>
     </div>
   </section>
 

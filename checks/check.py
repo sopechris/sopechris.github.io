@@ -1,9 +1,9 @@
 """Open the built site in a real browser and look for what breaks: texts that overlap or leave the
-screen, script errors, dead internal links, and a page that is empty without motion.
+screen, script errors, dead internal links, a page that is empty without motion, and alarms drawn at the wrong hour.
 
 usage: bundle exec jekyll serve, and in another terminal: python3 checks/check.py [address] [--quick]
 needs: pip install playwright && playwright install chromium"""
-import sys
+import pathlib, re, sys
 from urllib.parse import urljoin, urldefrag
 from playwright.sync_api import sync_playwright
 
@@ -31,6 +31,12 @@ OVERLAPS = '''() => {
     const s = A.e.closest('section[id],header[id]'); if (!s || A.e.closest('.lab,.langs,.tight')) continue; const q = s.getBoundingClientRect(); if (A.a < q.top + 16 || A.b > q.bottom - 10) hits.push(A.t + ' | at the edge of ' + s.id);
   }
   return hits; }'''
+
+# In the pump scene the paper runs at 12.5 px an hour. Ink above and below the height where each alarm belongs.
+HOURS = '''hours => {
+  const strip = document.getElementById('strip'), W = strip.clientWidth, x = W * (W < 190 ? .2 : .22), zero = document.getElementById('nights').offsetTop, tiles = [...strip.querySelectorAll('canvas:not(#dots)')], cache = [];
+  const ink = y => { const k = Math.floor(y / 900), c = tiles[k], s = c.width / c.clientWidth, d = cache[k] ??= c.getContext('2d').getImageData(0, 0, c.width, c.height).data, i = (Math.floor((y - k * 900) * s) * c.width + Math.floor(x * s)) * 4; return d[i + 3] > 150 && d[i] < 90; };
+  const reach = (y, step) => { let n = 0; while (ink(y + n) && Math.abs(n) < 40) n += step; return Math.abs(n); }; return hours.map(h => [reach(zero + h * 12.5, -.25), reach(zero + h * 12.5, .25)]); }'''
 
 bad = []
 def fail(where, what):
@@ -76,5 +82,15 @@ with sync_playwright() as p:
     page, where = visit('/', (1440, 900), reduced_motion='reduce'); page.wait_for_timeout(600)
     if not page.evaluate('''() => { const c = [...document.querySelectorAll('#strip > canvas:not(#dots)')].at(-1), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; return d.some((v, i) => i % 4 === 3 && v > 0); }'''): fail(where, 'reduced motion: the last sheet of paper is blank')
     if page.evaluate('''getComputedStyle(document.querySelector('#alert .in')).opacity''') != '1': fail(where, 'reduced motion: the alert is hidden')
+
+    # 4. every alarm in the pump scene is drawn at the hour that the data file gives
+    times = re.findall(r'median: "(\d+) h (\d+)"', (pathlib.Path(__file__).parent.parent / '_data/occlusion.yml').read_text()); hours = [int(h) + int(m) / 60 for h, m in times]
+    for size in SIZES:
+        page, where = visit('/', size, reduced_motion='reduce'); page.wait_for_timeout(600); shown = page.evaluate("[...document.querySelectorAll('.wait b')].map(e => e.textContent)")
+        if shown != [f'{h} h {m}' for h, m in times]: fail(where, f'the paper does not show the times in the data: {shown}')
+        for i, (up, down) in enumerate(page.evaluate(HOURS, hours)):
+            crowd = any(abs(hours[i] - h) < 1.5 for j, h in enumerate(hours) if j != i) # two dots that touch have no middle of their own
+            if not (up and down) or (not crowd and abs(up - down) > 1.5): fail(where, f'the alarm of {shown[i]} is not at its hour')
+        page.context.close()
     browser.close()
 print('all good' if not bad else f'{len(bad)} problems'); sys.exit(bool(bad))
