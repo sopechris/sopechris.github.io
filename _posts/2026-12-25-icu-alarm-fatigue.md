@@ -3,7 +3,7 @@ layout: note
 draft_note: true
 title: 187 alarms a day is not vigilance
 seo_title: How many alarms does an ICU patient set off in a day?
-description: Alarm fatigue in intensive care, counted. One study found 187 audible alarms per bed and day, and the number I would put on every monitoring dashboard.
+description: Alarm fatigue in intensive care, counted. One study found 187 audible alarms per bed and day. Before warning earlier, decide which alarms are truly good.
 permalink: /notes/icu-alarm-fatigue/
 date: 2026-12-25 11:00:00 +0100
 papers:
@@ -18,8 +18,10 @@ A team in San Francisco once recorded every alarm from the bedside monitors of 4
 
 {% include chart-ticks.html %}
 
-It is tempting to read this as a story about bad algorithms. I read it as a story about a missing number. Each alarm can be defended on its own: a threshold, a beat that looked wrong. **What nobody designs is the total.**
+I worked in Houston on an alarm that rings earlier, so I have thought about this a lot. Nobody should be alarmed for nothing. Nobody should get two alarms for the same thing either. A person with diabetes can wear a glucose meter and a pump, and each has its own. If the pump notices first, the pump should speak and that should be enough.
 
-I work with streams of data, where one more alert is always easy to justify and removing one never is. That is how a careful system ends up loud, and how people stop looking up. The opposite of a late alarm is not an early one. It is one that somebody still believes.
+Alarms matter when they are needed, even many of them. What does not help is a constant flow. So before asking how early a model can warn, I would ask something slower: **which alarms are truly good?** That is decided with specialists, and labelling them well takes time.
 
-If I could put a single number on every monitoring dashboard, it would not be sensitivity. It would be how many alarms each person gets in a day, next to how long they take to act on one.
+The hard part is what looks like an alarm and is not. A force that keeps rising can be a blocked tube. It can also be someone who fell asleep on it. A model has to learn what tells them apart, and it can only learn that if somebody marked the difference first.
+
+The San Francisco team found something similar at the bedside. Among the causes of so many alarms were badly chosen settings and events that nobody needed to act on.
