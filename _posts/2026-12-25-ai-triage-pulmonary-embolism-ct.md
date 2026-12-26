@@ -1,6 +1,5 @@
 ---
 layout: note
-draft_note: true
 title: The AI did not read the scan faster. It moved it up the queue
 seo_title: Does AI triage make pulmonary embolism CTs faster?
 description: Three studies on AI triage of CT scans with a pulmonary embolism. In one the wait fell from days to minutes, in another nothing changed. Why I look at the wait.
