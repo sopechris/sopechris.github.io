@@ -91,7 +91,7 @@ html:not(.set) :is(#dots,#arm,#clock,#count,#nights,#houston){visibility:hidden}
 #clock{right:calc(var(--R) - 22px)}
 #count{left:calc(100vw - var(--R) - var(--W) + 6px);opacity:0}#count.on{opacity:1}
 
-#stream{position:relative}#lanes{position:absolute;right:var(--R);width:var(--W);z-index:3;cursor:crosshair}
+#stream{position:relative}#lanes{position:absolute;right:var(--R);width:var(--W);z-index:3;cursor:crosshair;-webkit-tap-highlight-color:transparent}
 #here{position:absolute;right:calc(var(--R) + var(--W) + 40px);width:170px;text-align:right;font:400 16px/1.4 var(--lab);z-index:3;padding:6px 0;scroll-margin-top:42vh}#stream.known .txt{position:relative;top:0!important} /* the text stays put, so it never slides over the note */
 #here b{font-weight:700}#here a{display:inline-block;padding:11px 0;font-weight:700}
 
