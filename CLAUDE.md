@@ -37,7 +37,9 @@ the check sees collisions, not ugliness.
 
 - Every number on the site has a public source next to it. No source, no number.
 - Drawn or invented things say so where they appear ("Drawn, not patient data", "made-up finding").
-- No third-party logo without its owner's written permission. The places are drawn as stamps instead.
+- A third-party logo only where its owner's published rules allow it. Read in December 2026: the University of Houston,
+  UPV/EHU, URV and EIT Health ask for permission first, Zylk's legal notice asks for written consent, and Diatech's
+  site is gone. So the places stay drawn as stamps. GitHub and LinkedIn allow their mark, in black, as a link to a profile.
 - Never invent dates, quotes, visits or results.
 
 ## Notes
