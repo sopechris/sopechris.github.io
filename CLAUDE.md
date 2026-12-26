@@ -9,7 +9,7 @@ never copy anything from that file into code, commits or pull requests.
 ## Commands
 
 - Preview: `bundle exec jekyll serve`, then http://127.0.0.1:4000
-- Check: `python3 checks/check.py` while it is being served. `--quick` looks at two sizes instead of nine.
+- Check: `python3 checks/check.py` while it is being served. `--quick` looks at two sizes instead of ten.
 - After changing `cv.html`: `python3 checks/cv.py`, look at the PDF, commit it with the page.
 
 Run the check before every commit and fix what it finds. Then look at the page yourself, on a phone size too:
