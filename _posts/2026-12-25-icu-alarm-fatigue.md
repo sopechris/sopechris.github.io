@@ -18,7 +18,7 @@ A team in San Francisco once recorded every alarm from the bedside monitors of 4
 
 {% include chart-ticks.html %}
 
-I worked in Houston on an alarm that rings earlier, so I have thought about this a lot. Nobody should be alarmed for nothing. Nobody should get two alarms for the same thing either. A person with diabetes can wear a glucose meter and a pump, and each has its own. If the pump notices first, the pump should speak and that should be enough.
+I worked in Houston on an alarm that rings earlier, so I have thought about this a lot. Nobody should be alarmed for nothing. Nobody should get two alarms for the same thing either. A person with diabetes can wear a glucose sensor and a pump, and each has its own alarm. If the pump notices first, the pump should speak and that should be enough.
 
 Alarms matter when they are needed, even many of them. What does not help is a constant flow. So before asking how early a model can warn, I would ask something slower: **which alarms are truly good?** That is decided with specialists, and labelling them well takes time.
 
