@@ -1,0 +1,12 @@
+<figure class="chart occlusion">
+  <figcaption><b>The alarm and an eight-hour night</b> Time until each pump warned of a blocked tube at 0.1 units an hour. Dot: the typical (median) run. Line: from the shortest run to the longest.</figcaption>
+  <table>
+    <thead><tr><th scope="col">Pump and infusion set</th><th scope="col"><span class="axis" aria-hidden="true"><i style="left:0">0</i><i style="left:11.11%" class="night">8 h</i><i style="left:33.33%">24 h</i><i style="left:66.67%">48 h</i><i style="left:100%">72 h</i></span><span class="sr">Shortest to longest run</span></th><th scope="col">Typical</th></tr></thead>
+    <tbody>
+    {%- for r in site.data.occlusion %}
+    <tr><th scope="row">{{ r.name }}</th><td title="{{ r.from }} to {{ r.to }}"><span class="track" aria-hidden="true"><i style="left:{{ r.left }}%;width:{{ r.width }}%"></i><b style="left:{{ r.mid }}%"></b></span><span class="sr">{{ r.from }} to {{ r.to }}</span></td><td>{{ r.median }}</td></tr>
+    {%- endfor %}
+    </tbody>
+  </table>
+  <p>The dark band is a night of eight hours. One run of the MiniMed 640G never raised an alarm and is not drawn. Data: table 2 of the paper. The study is from 2018, so newer pumps are not in it.</p>
+</figure>

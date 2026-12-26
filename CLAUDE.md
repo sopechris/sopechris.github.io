@@ -1,0 +1,47 @@
+# Working on this site
+
+Personal site of Christian Dorado, a physicist in machine learning and real-time data for health. It is read by
+technical people in health, data and AI, many of them on a phone. The site is in English.
+
+If there is a `CLAUDE.local.md`, it holds the owner's own rules. They win over this file. This repo is public:
+never copy anything from that file into code, commits or pull requests.
+
+## Commands
+
+- Preview: `bundle exec jekyll serve`, then http://127.0.0.1:4000
+- Check: `python3 checks/check.py` while it is being served. `--quick` looks at two sizes instead of nine.
+- After changing `cv.html`: `python3 checks/cv.py`, look at the PDF, commit it with the page.
+
+Run the check before every commit and fix what it finds. Then look at the page yourself, on a phone size too:
+the check sees collisions, not ugliness.
+
+## How the front page works
+
+- `#story` holds five scenes. Texts are `position: sticky` on the left; the paper `#strip` runs down the right
+  on canvas tiles of 900 px. Scroll drives the pen. It is never blocked, slowed or snapped.
+- `paper.js` works in paper coordinates and has no DOM: `Paper.make(width, heights)` returns where everything
+  sits (`at`) and draws any stretch between two heights. `page.js` decides when.
+- At `at.fail` one lane goes flat and nothing says so. `confess()` tells the visitor at the end of the story.
+- The detector compares the last 1.5 s of signal with its usual movement. It is a textbook method on purpose.
+- With `prefers-reduced-motion` the whole recording is drawn from the start.
+
+## Design
+
+- Violet is the signal. Orange is Houston and nothing else. Red is the failure and nothing else.
+- Barlow for text, B612 for what the machine says, Besley for the notes. The font files hold only the characters
+  used so far: new accents or symbols need new subsets.
+- The Houston card comes first in the work list, with the same type sizes as the other jobs.
+- Short sentences and plain words. No slogans, no filler, no icons for decoration.
+
+## Facts
+
+- Every number on the site has a public source next to it. No source, no number.
+- Drawn or invented things say so where they appear ("Drawn, not patient data", "made-up finding").
+- No third-party logo without its owner's written permission. The places are drawn as stamps instead.
+- Never invent dates, quotes, visits or results.
+
+## Notes
+
+A note is a file in `_posts/` with `layout: note`. `title` is the headline on the page, `seo_title` is the question
+people type, `papers` lists the sources. `draft_note: true` shows the word Draft next to the date.
+The front page lists three notes by hand and the older posts by itself.
