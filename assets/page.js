@@ -10,7 +10,7 @@ const secs = ms => { const s = Math.max(1, Math.round(ms / 1000)); return s < 60
 const mmss = ms => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 
 let P, W = 0, vh = 0, PEN = 0, pv = 0, dpr = 1, tiles = [], left = 0, far = 0, firstPen = 0, shape = '';
-let lastY = 0, lastT = 0, speed = 0, moved = 0, asked = false, introEnd = 0, chapter = -1, stops = [], lastDots = NaN;
+let lastY = 0, lastT = 0, speed = 0, moved = 0, asked = false, introEnd = 0, chapter = -1, stops = [], lastDots = NaN, room = 0;
 let tFail = null, tDet = null, tKnown = null, tCaught = null; // ms since the page opened
 const log = []; // how fast the visitor was scrolling, for the last chart
 
@@ -42,7 +42,7 @@ function place() {
   set('blocked', P.tubeX(a.blocked) + (W < 90 ? 9 : s ? 12 : 24), a.blocked - (s ? 8 : 11));
   set('early', P.pressure(a.early) + (s ? 11 : 20), a.early - (s ? 8 : 11)); set('late', P.pressure(a.late) - (s ? 13 : 32), a.late - (s ? 20 : 14), a.late, true);
   set('drawn1', 12, a.late + 48); set('drawn2', 12, a.spread0 - 4, a.spread0); const f = P.flagged; set('flag', -44, f.y - 60, f.y + f.h / 2, true);
-  const g = $('gap'); g.style.left = W * (s ? .93 : .945) + 'px'; g.style.top = a.early + 'px';
+  const g = $('gap'); g.style.left = (s ? W - g.firstElementChild.offsetWidth / 2 - 1 : W * .945) + 'px'; g.style.top = a.early + 'px'; room = notes.early.e.offsetHeight + 14; // the hours wait until they fit under "New alarm"
   const st = P.top.stream; Object.assign($('lanes').style, { top: a.lanes - st + 'px', height: P.top.model - a.lanes + 'px' }); $('here').style.top = a.fail - st - (tight ? 8 : 12) + 'px';
 }
 
@@ -65,7 +65,7 @@ function frame(now) {
   if (tKnown === null && pen >= a.end) confess();
   const d = clamp(pen, a.dots0 - 20, a.dots1 + 340); if (d !== lastDots) { lastDots = d; dc.setTransform(dpr, 0, 0, dpr, 0, 0); dc.clearRect(0, 0, W, dotCv.height); dc.translate(0, 16 - a.dots0); P.dots(dc, still ? 1e6 : pen, still ? 1e6 : far); }
   for (const k in notes) notes[k].e.classList.toggle('on', k === 'hint' ? !introEnd && far < firstPen + 44 : far >= notes[k].on);
-  const g = $('gap'), f = clamp((far - a.early) / (a.late - a.early)); g.classList.toggle('on', f > 0); g.classList.toggle('done', f === 1); if (f) { g.style.height = f * (a.late - a.early) + 'px'; g.lastElementChild.textContent = (f < 1 ? '+' : '') + (3.7 * f).toFixed(1) + ' h'; }
+  const g = $('gap'), f = clamp((far - a.early) / (a.late - a.early)), tall = f * (a.late - a.early); g.classList.toggle('on', f > 0); g.classList.toggle('done', f === 1); if (f) { const hours = g.lastElementChild; g.style.height = tall + 'px'; hours.textContent = (f < 1 ? '+' : '') + (3.7 * f).toFixed(1) + ' h'; hours.style.visibility = tall < room ? 'hidden' : ''; }
   drawArm(pen, now); index(pen, y); readout(pen); later(y);
   if (y !== shape) { shape = y; moved = now; } if (!still && (introEnd || now - moved < 5000) && pen < a.end + 200) ask();
 }
