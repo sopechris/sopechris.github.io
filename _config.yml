@@ -31,6 +31,8 @@ defaults:
     values: { layout: post }
   - scope: { path: "assets" }
     values: { sitemap: false }
+  - scope: { path: "google61352e40ec7edeca.html" } # proves to Google Search Console who owns the site: keep it
+    values: { sitemap: false }
 
 exclude:
   - CLAUDE.md
