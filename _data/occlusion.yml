@@ -1,0 +1,14 @@
+# Time until the occlusion alarm at 0.1 U/h, hours:minutes. Table 2 of Freckmann et al., 2018,
+# https://pmc.ncbi.nlm.nih.gov/articles/PMC6154229/ . Nine runs per row, eight for the MiniMed 640G.
+# left, width and mid are percentages of the 72-hour axis.
+- { name: "Spirit Combo, Rapid-D Link", median: "3 h 56", from: "3 h 52", to: "3 h 58", left: 5.37, width: 0.14, mid: 5.46 }
+- { name: "Spirit Combo, FlexLink", median: "11 h 29", from: "10 h 34", to: "13 h 27", left: 14.68, width: 4.0, mid: 15.95 }
+- { name: "Insight, Rapid", median: "23 h 01", from: "19 h 31", to: "26 h 29", left: 27.11, width: 9.67, mid: 31.97 }
+- { name: "Paradigm VEO, Quick-set", median: "27 h 24", from: "22 h 00", to: "34 h 36", left: 30.56, width: 17.5, mid: 38.06 }
+- { name: "Insight, Flex", median: "27 h 30", from: "23 h 29", to: "29 h 59", left: 32.62, width: 9.02, mid: 38.19 }
+- { name: "Animas Vibe, high sensitivity", median: "29 h 04", from: "19 h 02", to: "45 h 00", left: 26.44, width: 36.06, mid: 40.37 }
+- { name: "Paradigm VEO, Sure-T", median: "29 h 19", from: "24 h 36", to: "39 h 27", left: 34.17, width: 20.62, mid: 40.72 }
+- { name: "Paradigm VEO, Mio", median: "32 h 04", from: "28 h 12", to: "65 h 40", left: 39.17, width: 52.03, mid: 44.54 }
+- { name: "Animas Vibe, low sensitivity", median: "34 h 57", from: "23 h 48", to: "39 h 33", left: 33.06, width: 21.87, mid: 48.54 }
+- { name: "OmniPod", median: "35 h 39", from: "26 h 43", to: "43 h 09", left: 37.11, width: 22.82, mid: 49.51 }
+- { name: "MiniMed 640G, Quick-set", median: "41 h 21", from: "30 h 26", to: "48 h 48", left: 42.27, width: 25.51, mid: 57.43 }
