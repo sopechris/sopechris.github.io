@@ -9,7 +9,7 @@ LOOK = '''.ways,.probe,.lead,.fine,#notice,#strip,#arm{display:none!important}.h
   .hold::after{content:"CT scan: TotalSegmentator, CC BY 4.0";position:absolute;left:60px;bottom:36px;font:400 17px/1 B612;color:#C9BFE3}'''
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--use-angle=metal', '--enable-gpu']); page = b.new_page(viewport={'width': 1200, 'height': 630}, device_scale_factor=2)
-    page.goto('http://127.0.0.1:4000/'); page.add_style_tag(content=LOOK); page.wait_for_function("document.getElementById('top').className === 'live'"); page.wait_for_timeout(4000)
+    page.goto('http://127.0.0.1:4000/'); page.add_style_tag(content=LOOK); page.wait_for_selector('#top.live'); page.wait_for_timeout(4000)
     Image.open(io.BytesIO(page.screenshot())).convert('RGB').resize((1200, 630), Image.LANCZOS).save(dst / 'share.jpg', quality=84, optimize=True, progressive=True)
     svg = (dst / 'icon.svg').read_text(); icon = b.new_page(viewport={'width': 180, 'height': 180}, device_scale_factor=1)
     def draw(size, art): icon.set_viewport_size({'width': size, 'height': size}); icon.set_content(f'<style>*{{margin:0}}svg{{display:block;width:{size}px;height:{size}px}}</style>{art}'); return Image.open(io.BytesIO(icon.screenshot(omit_background=True)))
