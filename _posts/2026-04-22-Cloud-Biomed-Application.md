@@ -2,6 +2,7 @@
 layout: post
 title: Exploring a Cloud Application in Biomedicine
 subtitle: How Cloud Computing Helps Health Research
+description: What cloud computing does for biomedicine. Genomic data at scale, shared analysis between research groups, and the papers and platforms behind it.
 tags: [cloud computing, biomedicine]
 comments: true
 mathjax: false

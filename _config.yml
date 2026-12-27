@@ -11,10 +11,11 @@ author:
 lang: en
 timezone: Europe/Madrid
 
-# The visit number at the end of the front page. Without this line each browser counts its own
-# visits. With a GoatCounter site code it shows everybody's. GoatCounter also needs "Allow adding
-# visitor counts on your website" switched on.
-# goatcounter: sitecode
+# Analytics. Without this line nothing is counted, except that each browser can count its own visits.
+# With a GoatCounter site code every page is counted, and the number at the end of the front page is everybody's.
+# That number also needs "Allow adding visitor counts on your website" switched on in GoatCounter.
+# The privacy page, the notice and the footer change their words by themselves.
+goatcounter: sopechris
 
 markdown: kramdown
 kramdown:
