@@ -43,7 +43,7 @@ h3 a,.posts a{display:inline-block;padding:10px 0;margin:-10px 0}
 
 /* the four ways out: one key panel */
 .keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;width:100%;max-width:716px;background:var(--line)}.keys.three{grid-template-columns:repeat(3,minmax(0,1fr));max-width:560px}
-.keys a{display:grid;align-content:start;background:#fff;color:var(--ink);padding:14px 16px 14px;text-decoration:none;transition:background .15s}
+.keys a{display:grid;align-content:start;background:#fff;color:var(--ink);padding:14px 16px 14px;text-decoration:none;transition:background .15s,transform .32s cubic-bezier(.3,1.7,.5,1)}
 .keys :is(svg,img){display:block;height:38px;margin-bottom:12px}.keys svg{width:38px;fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .keys b{font:700 26px/1 var(--head)}.keys span{font:400 14px/1.35 var(--lab);margin-top:5px}
 .keys a:hover{background:var(--mist)}.keys a:hover b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
@@ -118,7 +118,7 @@ html.set #alert .in{opacity:0;transition:opacity .3s .25s}html.set #alert.on .in
 #alert figure{background:#fff;padding:12px 30px 18px}
 #visit{display:block;width:100%;height:230px;overflow:visible}#visit text{font:700 16px var(--lab);fill:var(--ink)}#visit .r{fill:var(--alarm)}#visit .n{font-weight:400;font-size:15px}
 .btns{display:flex;flex-wrap:wrap;gap:14px;align-items:center}.also{padding:14px 10px}
-.btn{font:700 23px/1.1 var(--head);color:var(--ink);background:#fff;min-height:56px;padding:0 26px;border:2.5px solid var(--ink);border-radius:0;display:inline-flex;align-items:center;text-decoration:none;cursor:pointer;transition:transform .16s ease-out}.btn:active{transform:scale(.97)}.btn.main{background:var(--ink);color:#fff}@media(hover:hover){.btn:hover{background:var(--violet);border-color:var(--violet);color:#fff}} /* one main button in each part of the page: the filled one */
+.btn{font:700 23px/1.1 var(--head);color:var(--ink);background:#fff;min-height:56px;padding:0 26px;border:2.5px solid var(--ink);border-radius:0;display:inline-flex;align-items:center;text-decoration:none;cursor:pointer;transition:transform .32s cubic-bezier(.3,1.7,.5,1),translate .3s cubic-bezier(.23,1,.32,1)}:is(.btn,.keys a,#notice button):active{transform:scale(.965);transition-duration:.09s} /* quick to go down, and it springs back */ .btn.main{background:var(--ink);color:#fff}@media(hover:hover){.btn:hover{background:var(--violet);border-color:var(--violet);color:#fff}} /* one main button in each part of the page: the filled one */
 :is(#alert,#contact,.lost) .main{background:#fff;border-color:#fff;color:var(--ink)}@media(hover:hover){:is(#alert,#contact,.lost) .main:hover{background:var(--ink);border-color:var(--ink);color:#fff}}
 #rematch{background:var(--mist);padding:84px 0 90px}#rematch .in{display:grid;gap:20px}#game{display:block;width:100%;height:320px;background:#fff;touch-action:manipulation;cursor:crosshair}#score{font:700 26px/1.3 var(--head);min-height:1.3em}
 
@@ -166,8 +166,8 @@ html.set .mark:not(.hit) :is(path,circle){stroke-dashoffset:1}html.set .mark:not
 footer{grid-column:1/-1;margin-top:72px;font-size:16px}.legal{white-space:nowrap}.legal a{display:inline-block;padding:10px 0;margin-left:14px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,24px);background:var(--ink);color:#fff;font-size:17px;line-height:1.4;padding:12px 18px;max-width:min(90vw,460px);opacity:0;pointer-events:none;transition:opacity .25s ease-out,transform .25s ease-out;z-index:9}#toast.on{opacity:1;transform:translate(-50%,0)}
 /* the notice waits until the opening is over, and it covers no more than it needs */
-#notice{position:fixed;left:20px;bottom:20px;z-index:8;display:flex;align-items:center;gap:8px;max-width:min(520px,100vw - 40px);padding:10px 10px 10px 18px;background:var(--ink);color:#fff;border:1px solid #8F7CC4;font:400 16px/1.35 Barlow,"Barlow stand-in",Arial,sans-serif;transition:transform .35s cubic-bezier(.23,1,.32,1),visibility .35s}#notice[hidden]{display:none}.before #notice{transform:translateY(160%);visibility:hidden}
-#notice p{flex:1;padding-right:8px;margin:0;text-wrap:balance}#notice a{white-space:nowrap}#notice button{font:600 16px/1 Barlow,"Barlow stand-in",Arial,sans-serif;min-width:48px;height:46px;padding:0 12px;border:1px solid #8F7CC4;background:none;color:#fff;cursor:pointer}@media(hover:hover){#notice button:hover{background:#fff;color:var(--ink)}}
+#notice{position:fixed;left:20px;bottom:20px;z-index:8;display:flex;align-items:center;gap:8px;max-width:min(520px,100vw - 40px);padding:10px 10px 10px 18px;background:var(--ink);color:#fff;border:1px solid #8F7CC4;font:400 16px/1.35 Barlow,"Barlow stand-in",Arial,sans-serif;transition:transform .35s cubic-bezier(.23,1,.32,1),visibility .35s,display .35s allow-discrete}#notice[hidden]{display:none;transform:translateY(160%);pointer-events:none}@starting-style{#notice{transform:translateY(160%)}}.before #notice{transform:translateY(160%);visibility:hidden} /* it leaves by the edge it came from, and comes back there */
+#notice p{flex:1;padding-right:8px;margin:0;text-wrap:balance}#notice a{white-space:nowrap}#notice button{font:600 16px/1 Barlow,"Barlow stand-in",Arial,sans-serif;min-width:48px;height:46px;padding:0 12px;border:1px solid #8F7CC4;background:none;color:#fff;cursor:pointer;transition:transform .32s cubic-bezier(.3,1.7,.5,1)}@media(hover:hover){#notice button:hover{background:#fff;color:var(--ink)}}
 
 /* the page that is not there */
 .lost{background:var(--night);color:#fff}.lost main{min-height:100vh;min-height:100svh;display:grid;grid-template-rows:auto auto minmax(150px,1fr) auto;padding:26px max(24px,(100vw - 1240px)/2) 24px}.lost .name{font:700 23px/1.1 var(--head);text-decoration:none;justify-self:start;padding:10px 0}
@@ -207,4 +207,12 @@ footer{grid-column:1/-1;margin-top:72px;font-size:16px}.legal{white-space:nowrap
   #slot{grid-area:2/2/6/3;margin:0}.probe{grid-area:4/1;justify-self:start;justify-items:start;text-align:left;font-size:15px;gap:2px}#told{align-self:start}#dial{height:26px}.fine{grid-area:5/1;width:auto;min-width:0;font-size:13px;line-height:1.35;margin-top:4px;text-align:left}.hold .lead{display:none}#start{padding-top:var(--air)}#seen:focus-visible{left:auto;right:0;bottom:0}}
 @media(max-height:559px){.lost main{padding-top:8px}.gone{margin-top:6px;gap:12px}}
 @media(max-height:559px) and (max-width:559px){:root{--lap:0px}#top{height:auto}.hold{position:relative;height:auto;min-height:600px}}
+/* from page to page: going in comes from the right, going back from the left, and the title of a note grows from where it was. turn.js says which */
+@media(prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto}
+  ::view-transition-group(title){animation-duration:.36s;animation-timing-function:cubic-bezier(.23,1,.32,1)}::view-transition-old(title){animation-duration:.12s}
+  ::view-transition-old(root){animation:gone .16s ease-out both}::view-transition-new(root){animation:arrive .34s cubic-bezier(.23,1,.32,1) both}
+  html:active-view-transition-type(back){--from:-56px}
+  @keyframes gone{to{opacity:0}}@keyframes arrive{from{opacity:0;transform:translateX(var(--from,56px))}}
+}
 @media(prefers-reduced-motion:reduce){:root{--lap:0px}#top{height:calc(100*var(--lv))}html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}html.set #alert .in{opacity:1}html.set .mark:not(.hit) :is(path,circle){stroke-dashoffset:0}html.set .mark:not(.hit) text{opacity:1}}
