@@ -1,15 +1,22 @@
 """Open the built site in a real browser and look for what breaks: texts that overlap or leave the
 screen, script errors, dead internal links, a page that is empty without motion, and alarms drawn at the wrong hour.
+Then what every page needs before it is published: title, description, picture to share, icons, alt texts, contrast, a way
+to the privacy page and the terms, no cookies, nothing from other sites, no heavy files and no keys in the code.
 
-usage: bundle exec jekyll serve, and in another terminal: python3 checks/check.py [address] [--quick]
-needs: pip install playwright && playwright install chromium"""
-import pathlib, re, sys
+usage: bundle exec jekyll serve, and in another terminal: python3 checks/check.py [address] [--quick] [--links]
+       --links also opens every link to another site
+needs: pip install playwright axe-playwright-python && playwright install chromium"""
+import pathlib, re, subprocess, sys
 from urllib.parse import urljoin, urldefrag
+from axe_playwright_python.sync_playwright import Axe
 from playwright.sync_api import sync_playwright
 
 args = [a for a in sys.argv[1:] if not a.startswith('--')]
 BASE = (args[0] if args else 'http://127.0.0.1:4000').rstrip('/')
 QUICK = '--quick' in sys.argv
+ROOT = pathlib.Path(__file__).parent.parent
+COUNTER = re.search(r'^goatcounter: *(\S+)', (ROOT / '_config.yml').read_text(), re.M) # with a visit counter, its two addresses may load
+OWN = (BASE, 'data:', 'blob:') + ((f'https://{COUNTER[1]}.goatcounter.com/', 'https://gc.zgo.at/') if COUNTER else ())
 SIZES = [(1440, 900), (390, 844)] if QUICK else [(1920, 1080), (1440, 900), (1366, 657), (1280, 720), (1185, 657), (820, 1100), (390, 844), (390, 664), (360, 640), (750, 280)] # the last one is an iPhone on its side, with Safari's bars
 
 # Every line of visible text as a box. Two boxes of different blocks must not touch.
@@ -38,6 +45,16 @@ HOURS = '''hours => {
   const ink = y => { const k = Math.floor(y / 900), c = tiles[k], s = c.width / c.clientWidth, d = cache[k] ??= c.getContext('2d').getImageData(0, 0, c.width, c.height).data, i = (Math.floor((y - k * 900) * s) * c.width + Math.floor(x * s)) * 4; return d[i + 3] > 150 && d[i] < 90; };
   const reach = (y, step) => { let n = 0; while (ink(y + n) && Math.abs(n) < 40) n += step; return Math.abs(n); }; return hours.map(h => [reach(zero + h * 12.5, -.25), reach(zero + h * 12.5, .25)]); }'''
 
+# What a page says about itself, and its buttons: over the scan axe cannot tell the background, so their own colours are compared
+ABOUT = '''() => {
+  const meta = k => document.querySelector(`meta[name="${k}"],meta[property="${k}"]`)?.content ?? '';
+  const light = c => { const [r, g, b] = c.match(/[\\d.]+/g).map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b + .05; };
+  const pale = e => { const s = getComputedStyle(e), a = light(s.color), b = light(s.backgroundColor); return Math.max(a, b) / Math.min(a, b) < 4.5; };
+  return { title: document.title, description: meta('description'), picture: meta('og:image'), hidden: meta('robots').includes('noindex'), lang: document.documentElement.lang,
+    noalt: [...document.images].filter(i => !i.hasAttribute('alt')).map(i => i.src), links: [...document.querySelectorAll('a[href]:not(#notice a)')].map(a => a.getAttribute('href')), icons: [...document.querySelectorAll('link[rel~=icon],link[rel=apple-touch-icon]')].map(l => l.href),
+    pale: [...document.querySelectorAll('.btn')].filter(pale).map(e => e.textContent),
+    loud: [...document.querySelectorAll('section,article,.gone')].filter(s => s.querySelectorAll('.btn.main').length > 1).map(s => s.id || s.className || s.tagName) }; }'''
+
 bad = []
 def fail(where, what):
     if (where, what) not in bad: bad.append((where, what)); print('  FAIL', where, what)
@@ -50,7 +67,7 @@ with sync_playwright() as p:
         page.route(re.compile(r'https://\w+\.goatcounter\.com/'), lambda r: r.fulfill(json={'count': '1 234'}, headers={'access-control-allow-origin': '*'})) # the check is not a visit
         if not asks: page.add_init_script("localStorage.setItem('notice', 'no')") # the notice covers what is under it, so it has its own test
         page.on('pageerror', lambda e: fail(where, f'script error: {e}')); page.on('console', lambda m: fail(where, f'console: {m.text}') if m.type == 'error' else None)
-        page.on('requestfailed', lambda r: fail(where, f'did not load: {r.url}')); page.goto(BASE + path, wait_until='networkidle'); return page, where
+        page.on('request', lambda r: None if r.url.startswith(OWN) else fail(where, f'loads from another site: {r.url}')); page.on('requestfailed', lambda r: fail(where, f'did not load: {r.url}')); page.goto(BASE + path, wait_until='networkidle'); return page, where
 
     # 1. every internal link leads somewhere
     seen, todo = {}, ['/', '/404.html']
@@ -88,7 +105,7 @@ with sync_playwright() as p:
     if page.evaluate('''getComputedStyle(document.querySelector('#alert .in')).opacity''') != '1': fail(where, 'reduced motion: the alert is hidden')
 
     # 4. every alarm in the pump scene is drawn at the hour that the data file gives
-    times = re.findall(r'median: "(\d+) h (\d+)"', (pathlib.Path(__file__).parent.parent / '_data/occlusion.yml').read_text()); hours = [int(h) + int(m) / 60 for h, m in times]
+    times = re.findall(r'median: "(\d+) h (\d+)"', (ROOT / '_data/occlusion.yml').read_text()); hours = [int(h) + int(m) / 60 for h, m in times]
     for size in SIZES:
         page, where = visit('/', size, reduced_motion='reduce'); page.wait_for_timeout(600); shown = page.evaluate("[...document.querySelectorAll('.wait b')].map(e => e.textContent)")
         if shown != [f'{h} h {m}' for h, m in times]: fail(where, f'the paper does not show the times in the data: {shown}')
@@ -105,5 +122,42 @@ with sync_playwright() as p:
         page.click('#notice button >> nth=-1')
         if page.is_visible('#notice'): fail(where, 'the notice does not go away')
         page.context.close()
+
+    # 6. every page has what it needs before it is published
+    titles, texts, away = {}, {}, {}
+    for path in sorted(seen):
+        page, where = visit(path, (1280, 720), reduced_motion='reduce'); page.wait_for_timeout(300); a = page.evaluate(ABOUT); get = lambda u: page.request.get(re.sub(r'^https://sopechris\.github\.io', BASE, u)).status
+        for what, value, known in (('title', a['title'], titles), ('description', a['description'], texts)):
+            if value in known: fail(where, f'same {what} as {known[value]}')
+            known[value] = path
+        if not a['hidden'] and not 50 <= len(a['description']) <= 170: fail(where, f'the description has {len(a["description"])} characters')
+        if not a['lang']: fail(where, 'no language')
+        if not a['hidden'] and (not a['picture'].startswith('https://') or get(a['picture']) != 200): fail(where, 'no picture to share')
+        if len(a['icons']) < 3 or any(get(u) != 200 for u in a['icons']): fail(where, 'an icon is missing')
+        for src in a['noalt']: fail(where, f'no alt text: {src}')
+        for to in ('/privacy/', '/terms/'):
+            if to not in a['links']: fail(where, f'no way to {to}')
+        for text in a['pale']: fail(where, f'the button "{text}" is hard to read')
+        for part in a['loud']: fail(where, f'more than one main button in {part}')
+        for v in Axe().run(page).response['violations']:
+            for n in v['nodes']: fail(where, f'{v["id"]}: {n["target"][0]}')
+        if page.context.cookies(): fail(where, 'leaves cookies')
+        for href in a['links']:
+            if href.startswith('http') and not href.startswith('https://sopechris.github.io'): away.setdefault(href, path)
+        page.context.close()
+    page, where = visit('/', (1280, 720))
+    if page.request.get(BASE + '/no-such-page/').status != 404: fail('/no-such-page/', 'does not answer 404')
+    if '--links' in sys.argv:
+        for href, path in away.items():
+            try: code = page.request.get(href, timeout=20000).status
+            except Exception as e: code = str(e).splitlines()[0]
+            if code in (403, 405, 429, 999): print('  open by hand:', href, code) # they turn robots away
+            elif code != 200: fail(path, f'dead link {href}: {code}')
     browser.close()
+
+# 7. nothing heavy and no keys in what is published
+for name in subprocess.run(['git', 'ls-files'], cwd=ROOT, capture_output=True, text=True).stdout.split('\n')[:-1]:
+    data = (ROOT / name).read_bytes() if (ROOT / name).exists() else b''
+    if len(data) > 200_000: fail(name, f'{len(data) // 1000} KB')
+    if re.search(rb'gh[pousr]_\w{30}|github_pat_\w{30}|sk-[\w-]{30}|AKIA[0-9A-Z]{16}|AIza[\w-]{35}|xox[baprs]-\w{8}|-----BEGIN [A-Z ]*PRIVATE KEY', data): fail(name, 'looks like it holds a key')
 print('all good' if not bad else f'{len(bad)} problems'); sys.exit(bool(bad))

@@ -33,7 +33,7 @@ bundle exec jekyll serve        # http://127.0.0.1:4000
 | `_posts/` | notes (`layout: note`) and older posts |
 | `_data/occlusion.yml` | the hours in the insulin pump scene and in the chart of its note |
 | `cv.html` | the CV. `checks/cv.py` prints it to PDF |
-| `checks/check.py` | opens every page at ten sizes and looks for overlaps, errors and dead links |
+| `checks/check.py` | opens every page at ten sizes and looks for overlaps, errors and dead links, and for what a page needs before it is published |
 
 ## Credits
 
