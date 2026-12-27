@@ -25,6 +25,11 @@ bundle exec jekyll serve        # http://127.0.0.1:4000
 | `assets/paper.js` | what the pen draws, and the detector. No DOM in it |
 | `assets/page.js` | scrolling, the failure, the rematch, the visit report |
 | `assets/drawings.js` | stamps, icons and illustrations, as code |
+| `assets/turn.js` | the change from one page to the next: which way it goes, and which title goes along |
+| `assets/notice.js`, `_includes/notice.html` | the notice about cookies, and what the browser may keep |
+| `privacy.html`, `terms.html` | what the site records, and what can be reused |
+| `404.html`, `assets/flat.js` | the page for an address that does not exist, with a signal that stops |
+| `art/share.py` | makes the picture for shared links and the icons |
 | `assets/ct.js` | twelve slices traced from a public CT scan |
 | `_posts/` | notes (`layout: note`) and older posts |
 | `_data/occlusion.yml` | the hours in the insulin pump scene and in the chart of its note |

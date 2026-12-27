@@ -1,13 +1,27 @@
 ---
-layout: reading
+layout: null
 title: This page has gone flat
 description: There is nothing at this address.
 permalink: /404.html
 sitemap: false
 ---
-<article>
-  <svg class="flat" viewBox="0 0 640 120" role="img" aria-label="A signal that stops moving"><path d="M0 60 14 38 28 78 42 22 56 88 70 46 84 70 98 30 112 92 126 40 140 74 154 26 168 82 182 50 196 66 210 34 224 86 238 44 252 72 266 28 280 60" fill="none" stroke="#5B2A9D" stroke-width="4" stroke-linejoin="round"/><path d="M280 60H640" stroke="#D8261C" stroke-width="5"/></svg>
-  <h1>This page has gone flat.</h1>
-  <p>There is nothing at this address. It took you a second to notice, which is better than most alarms.</p>
-  <p><a href="{{ '/' | relative_url }}">Go to the front page</a></p>
-</article>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+{% include head.html %}
+</head>
+<body class="lost">
+<main>
+  <a class="name" href="{{ '/' | relative_url }}">Christian Dorado</a>
+  <div class="gone">
+    <h1>This page has gone flat.</h1>
+    <p class="lead">There is nothing at this address. <span id="caught"></span></p>
+    <p class="btns"><a class="btn main" href="{{ '/' | relative_url }}">Go to the front page</a></p>
+  </div>
+  <svg id="flat" role="img" aria-label="A signal that stops moving" viewBox="0 0 1000 200" preserveAspectRatio="none"><path d="M0 100 14 78 28 118 42 62 56 128 70 86 84 110 98 70 112 132 126 80 140 114 154 66 168 122 182 90 196 106 210 74 224 126 238 84 252 112 266 68 280 100" stroke="#B9A6EE"/><path d="M280 100H1000" stroke="#FF6B5E"/></svg>
+  <nav aria-label="Other pages"><a href="{{ '/#work' | relative_url }}">Work</a> <a href="{{ '/#notes' | relative_url }}">Notes</a> <a href="{{ '/cv/' | relative_url }}">CV</a></nav>
+</main>
+<script src="{{ '/assets/paper.js' | relative_url }}"></script>
+<script src="{{ '/assets/flat.js' | relative_url }}"></script>
+</body>
+</html>

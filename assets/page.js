@@ -9,18 +9,26 @@ const TILE = 900, born = performance.now(), clock = () => performance.now() - bo
 const secs = ms => { const s = Math.max(1, Math.round(ms / 1000)); return s < 60 ? `${s}\u00a0s` : `${Math.floor(s / 60)}\u00a0min\u00a0${s % 60}\u00a0s`; };
 const mmss = ms => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 
-let P, W = 0, vh = 0, PEN = 0, pv = 0, O = 0, dpr = 1, tiles = [], left = 0, far = 0, shape = '';
+let P, W = 0, vh = 0, PEN = 0, O = 0, dpr = 1, tiles = [], left = 0, far = 0, shape = '';
 let lastY = 0, lastT = 0, speed = 0, moved = 0, asked = false, chapter = -1, stops = [], lastDots = NaN;
 let tFail = null, tDet = null, tKnown = null, tCaught = null; // ms since the page opened
 const waits = [...strip.querySelectorAll('.wait')], hours = waits.map(e => { const [h, m] = e.firstElementChild.textContent.split(' h '); return +h + m / 60; }); // "3 h 56" is 3.93
 const log = []; // how fast the visitor was scrolling, for the last chart
+
+/* ---------- the height of the screen ---------- */
+/* A phone can keep the units of its other side: an iPhone gave 390 px for 100lvh on a screen 739 px high. Then they are measured here */
+function units() {
+  if (visualViewport?.scale > 1.01) return; const e = document.createElement('i'), s = document.documentElement.style; e.style.cssText = 'position:fixed;height:100lvh'; document.body.append(e); const tall = e.offsetHeight, h = innerHeight; e.remove();
+  if (h > tall + 2 || h < tall - 170) { s.setProperty('--sv', h / 100 + 'px'); s.setProperty('--lv', (h + 90) / 100 + 'px'); } else { s.removeProperty('--sv'); s.removeProperty('--lv'); } // the bars of the browser take 90 px at most
+}
+units();
 
 /* ---------- paper ---------- */
 const onTiles = (y0, y1, draw) => { for (let k = Math.max(0, Math.floor((y0 - 20) / TILE)); k < tiles.length && k * TILE < y1 + 20; k++) { const c = tiles[k].getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, -k * TILE * dpr); draw(c); } };
 const canvas = (cv, w, h) => { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); cv.style.width = w + 'px'; cv.style.height = h + 'px'; };
 
 function layout() {
-  const old = P, h = id => $(id).offsetHeight; W = strip.clientWidth; vh = innerHeight; dpr = Math.min(devicePixelRatio || 1, 2);
+  units(); const old = P, h = id => $(id).offsetHeight; W = strip.clientWidth; vh = innerHeight; dpr = Math.min(devicePixelRatio || 1, 2);
   P = Paper.make(W, { hero: h('start'), noise: h('noise'), sensor: h('sensor'), stream: h('stream'), model: h('model') }, hours);
   if (old) { for (let g = 0; g < P.N; g++) P.amp[g] = old.amp[Math.round(g * (old.N - 1) / (P.N - 1))]; far = Math.floor(far / old.at.end * P.at.end / STEP) * STEP; }
   PEN = Math.round(Math.max(Math.min(vh * .775, vh - 120), Math.min(320, vh - 78))); /* a phone on its side can be 280 px high */ O = $('story').offsetTop; /* the paper starts below the scan */ left = strip.getBoundingClientRect().left;
@@ -40,7 +48,7 @@ function pin() { for (const t of document.querySelectorAll('.scene .txt')) { t.s
 const notes = {};
 function place() {
   const a = P.at, s = P.small, tight = matchMedia('(max-width:1099px)').matches, set = (k, x, y, on, right) => { const e = strip.querySelector(`[data-k=${k}]`); e.style.top = y + 'px'; e.style.left = right ? 'auto' : x + 'px'; e.style.right = right ? W - x + 'px' : 'auto'; notes[k] = { e, on: on ?? y + e.offsetHeight - 14 }; }; // a text shows once the arm is below it
-  set('axisx', 12, a.dots0 - 56); set('axisy', 12, a.dots0 - 32); set('cloud', 12, a.dots1 + 26);
+  set('axisx', P.first + 18, a.dots0 - 56); set('axisy', P.first + 18, a.dots0 - 32); set('cloud', 12, a.dots1 + 26);
   /* The pump. Texts start beside the tube, and the block falls on a line of the paper: from there, a big square is a night of eight hours */
   const x = P.side + P.reach, up = s ? 8 : 11, names = matchMedia('(min-width:1280px)').matches; strip.style.backgroundPositionY = a.blocked % 100 + 'px'; $('nights').style.top = a.blocked + 'px';
   set('blocked', x, a.blocked + (s ? 3 : 5), a.blocked); set('real', W * .54, a.tube + 8); set('never', x, a.last + (s ? 13 : 16));
@@ -60,12 +68,12 @@ function advance(to, hard) {
 }
 
 /* ---------- one frame, only when something moves ---------- */
-const ask = () => { if (!asked) { asked = true; requestAnimationFrame(frame); } };
+const ask = () => { if (!asked && P) { /* a reloaded page can scroll before its fonts are here */ asked = true; requestAnimationFrame(frame); } };
 function frame(now) {
   asked = false; const y = scrollY - O, dt = clamp(now - lastT, 8, 100), v = Math.abs(y - lastY) / dt, a = P.at; lastT = now; lastY = y;
   speed += (v - speed) * (1 - Math.exp(-dt / 90));
-  pv = Math.max(PEN, 46 - y); // the pen comes up with the edge of the paper and stays at its height
-  const pen = y + pv, fresh = far === 0;
+  const pen = y + PEN; if (far && pen < 0 && tFail === null && !still) { onTiles(0, far, c => c.clearRect(-50, -20, W + 100, far + 60)); far = 0; lastDots = NaN; } // back in the dark, the recording starts again, so the pen always arrives with its line
+  const fresh = far === 0;
   if (speed > .02 && (!log.length || clock() - log.at(-1)[0] > 60)) log.push([clock(), speed]);
   advance(pen, fresh || pen - far > vh * 1.5 ? 1 : clamp(.5 + speed * .32, .5, 2.1));
   if (tFail === null && pen >= a.fail) { tFail = clock(); broken = true; }
@@ -73,10 +81,10 @@ function frame(now) {
   const d = clamp(pen, a.dots0 - 20, a.dots1 + 340); if (d !== lastDots) { lastDots = d; dc.setTransform(dpr, 0, 0, dpr, 0, 0); dc.clearRect(0, 0, W, dotCv.height); dc.translate(0, 16 - a.dots0); P.dots(dc, still ? 1e6 : pen, still ? 1e6 : far); }
   for (const k in notes) notes[k].e.classList.toggle('on', far >= notes[k].on);
   drawArm(pen, now); index(pen, y); readout(pen); later(y);
-  if (y !== shape) { shape = y; moved = now; } if (!still && now - moved < 5000 && pen < a.end + 200) ask();
+  if (y !== shape) { shape = y; moved = now; } if (!still && now - moved < 5000 && pen > -24 && pen < a.end + 200) ask(); // the pen trembles a little, while it can be seen
 }
 function drawArm(pen, now) {
-  const a = P.at, off = smooth((pen - a.end) / 170) * (armCv.width / dpr + 40); const up = far - pen > 70; armCv.style.opacity = up ? .16 : 1; armCv.style.transform = `translateY(${pv}px)`;
+  const a = P.at, off = smooth((pen - a.end) / 170) * (armCv.width / dpr + 40); const up = far - pen > 70; armCv.style.opacity = pen < -24 ? 0 : up ? .16 : 1; armCv.style.transform = `translateY(${PEN}px)`; // it shows when the edge of the paper gets to it
   ax.setTransform(dpr, 0, 0, dpr, 0, 0); ax.clearRect(0, 0, armCv.width, 64); if (still || pen > a.end + 170) return;
   const shake = Math.sin(now * .031) * Math.sin(now * .0173) * 1.8 * clamp(1 - (now - moved - 3500) / 1500), rest = pen >= far ? far : pen, xs = P.pens(Math.min(rest, a.end)), h = P.head(pen); if (h !== null) xs.push(h);
   const half = xs.length > 2 ? clamp(P.W / xs.length * .36, 1.4, 8) : P.small ? 7 : 9, tall = xs.length > 2 ? 12 + half : 20;
@@ -91,12 +99,12 @@ function readout(pen) {
   else if (pen > a.blocked && pen < a.dry) { const mute = P.waits.filter(w => pen < w.y).length; t = `hour ${Math.floor((pen - a.blocked) / HOUR)}${P.small ? '' : `, ${mute ? `${mute} of ${P.waits.length}` : 'one run'} still silent`}`; }
   else if (pen > a.split - 60 && pen < a.band0) { const n = P.pens(Math.max(pen, a.split - 1)).length; t = `${n} sensor${n > 1 ? 's' : ''}`; }
   else if (pen > a.slices && pen < a.spread0) { const n = P.slices.filter(s => pen > s.y - s.h / 2).length; t = `${P.small ? '' : 'slice '}${Math.max(1, n)} of ${P.slices.length}`; }
-  if (far - pen > 70) t = ''; if (t && e.textContent !== t) e.textContent = t; e.classList.toggle('on', !!t); $('clock').style.opacity = far - pen > 70 || tKnown !== null || pv > PEN || (P.W < 380 && t) ? 0 : 1;
+  if (far - pen > 70) t = ''; if (t && e.textContent !== t) e.textContent = t; e.classList.toggle('on', !!t); $('clock').style.opacity = far - pen > 70 || tKnown !== null || pen < 40 || (P.W < 380 && t) ? 0 : 1;
 }
 /* The needle on the scale plate says where you are */
 const items = [...document.querySelectorAll('#plate a')];
 function index(pen, y) {
-  const t = P.top, from = [0, t.sensor, t.stream, t.model, t.end, $('work').offsetTop - O], bottom = document.documentElement.scrollHeight - O - vh + pv, i = Math.max(0, from.findLastIndex(v => pen >= v));
+  const t = P.top, from = [0, t.sensor, t.stream, t.model, t.end, $('work').offsetTop - O], bottom = document.documentElement.scrollHeight - O - vh + PEN, i = Math.max(0, from.findLastIndex(v => pen >= v));
   if (i !== chapter) { chapter = i; items.forEach((e, k) => (k === i ? e.setAttribute('aria-current', 'true') : e.removeAttribute('aria-current'))); stops = items.map(e => [e.offsetLeft, e.offsetWidth]); }
   const f = clamp((pen - from[i]) / ((from[i + 1] ?? bottom) - from[i])); $('needle').style.transform = `translateX(${stops[i][0] + f * stops[i][1]}px)`;
 }
@@ -142,10 +150,11 @@ const game = $('game'), gc = game.getContext('2d'); let play = null, G = { w: 0,
 function fresh(count) { G = { w: game.clientWidth, h: game.clientHeight, count, step: 5, keep: Math.ceil(game.clientWidth / 5) + 3 }; canvas(game, G.w, G.h); G.sets = Array.from({ length: count }, (_, j) => { const next = Paper.reading(900 + j * 37 + Math.floor(Math.random() * 1e5)), wolf = Paper.detector(); const vals = []; for (let i = 0; i < Math.max(170, G.keep); i++) { const v = next(false); wolf(v); vals.push(v); } return { next, wolf, vals: vals.slice(-G.keep), dead: false }; }); }
 function show(shift = 0) {
   const { w, h, count, sets, step } = G, gapY = h / count, amp = Math.min(46, gapY * .46); gc.setTransform(dpr, 0, 0, dpr, 0, 0); gc.clearRect(0, 0, w, h); gc.lineJoin = 'round'; gc.lineWidth = count > 1 ? 1.4 : 3;
+  if (count > 1 && G.pick !== undefined) { gc.fillStyle = '#DCD0F5'; gc.fillRect(0, gapY * G.pick - 2, w, gapY + 4); } // the line that the keyboard is on
   sets.forEach((s, j) => { const y = gapY * (j + .5), red = play?.over && s.dead; gc.strokeStyle = red ? INK.alarm : INK.pens[Paper.inkOf(j)]; gc.lineWidth = red ? 4 : count > 1 ? 1.4 : 3; gc.beginPath(); s.vals.forEach((v, i) => { const x = w - (s.vals.length - 1 - i) * step - shift + step; i ? gc.lineTo(x, y + v * amp) : gc.moveTo(x, y + v * amp); }); gc.stroke(); });
 }
-function start(count) {
-  fresh(count); play = { count, tick: 0, failAt: 50 + Math.floor(Math.random() * 90), who: Math.floor(Math.random() * (count * .8) + count * .1), det: null, t0: performance.now(), over: false }; say(count > 1 ? 'Watching all of them. One will stop.' : 'Watching. It will stop.');
+function start(count, keys) {
+  fresh(count); if (keys) { G.pick = Math.floor(count / 2); game.focus(); } play = { count, tick: 0, failAt: 50 + Math.floor(Math.random() * 90), who: Math.floor(Math.random() * (count * .8) + count * .1), det: null, t0: performance.now(), over: false }; say((count > 1 ? 'Watching all of them. One will stop.' : 'Watching. It will stop.') + (keys ? count > 1 ? ' Choose it with the arrows and press Space.' : ' Press Space when it does.' : ''));
   for (const b of [$('one'), $('many')]) b.disabled = false; loop();
 }
 const say = t => { $('score').textContent = t; };
@@ -160,11 +169,22 @@ function finish(sec) {
   if (p.count === 1) say(you === null ? `It stopped 20 s ago. The detector took ${d} s. Try again?` : `You: ${you} s. The detector: ${d} s. Now try ${$('many').dataset.n}.`);
   else say(you === null ? `It stopped 20 s ago. The detector took ${d} s, watching all ${p.count}.` : `You: ${you} s. The detector: ${d} s, watching all ${p.count}.`);
 }
-game.addEventListener('pointerdown', e => {
-  if (!play || play.over) return; const y = e.clientY - game.getBoundingClientRect().top, p = play, j = clamp(Math.floor(y / G.h * p.count), 0, p.count - 1), slack = p.count > 1 ? Math.ceil((e.pointerType === 'touch' ? 14 : 7) / (G.h / p.count)) : 0, dead = p.tick >= p.failAt;
+function tap(j, slack) {
+  const p = play, dead = p.tick >= p.failAt;
   if (dead && Math.abs(j - p.who) <= slack) finish((performance.now() - p.t0) / 1000 - p.failAt * .05); else say(dead ? 'That one is still moving. Keep looking.' : 'Nothing has failed yet.');
+}
+game.addEventListener('pointerdown', e => { if (!play || play.over) return; const n = play.count, y = e.clientY - game.getBoundingClientRect().top; tap(clamp(Math.floor(y / G.h * n), 0, n - 1), n > 1 ? Math.ceil((e.pointerType === 'touch' ? 14 : 7) / (G.h / n)) : 0); });
+game.addEventListener('keydown', e => {
+  const move = { ArrowUp: -1, ArrowDown: 1 }[e.key], press = e.key === ' ' || e.key === 'Enter'; if (!press && !(move && G.count > 1 && play && !play.over)) return; e.preventDefault();
+  if (move) G.pick = clamp((G.pick ?? Math.floor(G.count / 2)) + move, 0, G.count - 1); else if (e.repeat) return; else if (!play || play.over) start(play?.count ?? 1, true); else tap(G.pick ?? 0, 0);
 });
-const lots = matchMedia('(max-width:699px)').matches ? 24 : 64; $('many').dataset.n = lots; $('many').textContent = `Watch ${lots} signals`; $('one').onclick = () => start(1); $('many').onclick = () => start(lots);
+const lots = matchMedia('(max-width:699px)').matches ? 24 : 64; $('many').dataset.n = lots; $('many').textContent = `Watch ${lots} signals`; $('one').onclick = e => start(1, !e.detail); $('many').onclick = e => start(lots, !e.detail); // a click with no detail comes from the keyboard
+
+/* ---------- the main buttons lean towards the mouse ---------- */
+if (!still && matchMedia('(hover:hover) and (pointer:fine)').matches) for (const b of document.querySelectorAll('.btn.main')) {
+  b.addEventListener('pointermove', e => { const r = b.getBoundingClientRect(), [x, y = 0] = getComputedStyle(b).translate.split(' ').map(v => parseFloat(v) || 0), lean = (at, size, most) => (clamp(at / size - .5, -.5, .5) * most).toFixed(1); b.style.translate = `${lean(e.clientX - r.left + x, r.width, 12)}px ${lean(e.clientY - r.top + y, r.height, 8)}px`; });
+  b.addEventListener('pointerleave', () => { b.style.translate = ''; });
+}
 
 /* ---------- drawings, the head and the signature ---------- */
 Drawings.fill(document);
@@ -179,14 +199,15 @@ function write(t0) {
     const nib = $('nib'); if (tip) nib.setAttribute('transform', `translate(${tip.x} ${tip.y})`); nib.setAttribute('opacity', tip ? 1 : 0); if (now - t0 < 2800) requestAnimationFrame(run); // the first frame can carry a time from before t0
   });
 }
-function later(y) { // what happens after the recording ends
-  document.body.classList.toggle('before', y < -70); document.body.classList.toggle('after', y > P.at.end + 40); if (still) return;
+let dark = true; function later(y) { // what happens after the recording ends
+  if (document.body.classList.toggle('before', y < -70) !== dark) { dark = !dark; document.querySelector('meta[name=theme-color]').content = dark ? '#22164A' : '#FFFFFF'; } // the phone's own bar takes the colour of what is under it
+  document.body.classList.toggle('after', y > P.at.end + 40); if (still) return;
   const h = $('head').getBoundingClientRect(); if (h.top < vh && h.bottom > 0) inside.style.strokeDashoffset = 1 - clamp((vh * .92 - h.top) / (vh * .55 + h.height * .3));
   if (!signed && $('sign').getBoundingClientRect().bottom < vh - 8) { signed = true; write(performance.now()); }
 }
 
 /* ---------- the visit counter ---------- */
-/* With no counter service in _config.yml, each browser counts its own visits. With one, the number is everybody's. */
+/* With no counter service in _config.yml, each browser counts its own visits, once the visitor says yes to the notice. With one, the number is everybody's. */
 function count(n) {
   const digits = String(n).padStart(4, '0');
   for (const e of document.querySelectorAll('.odo')) {
@@ -197,9 +218,8 @@ function count(n) {
 }
 function visits() {
   const e = document.querySelector('.odo'), code = e.dataset.code;
-  if (!code) { let n = 1; try { n = (+localStorage.getItem('visits') || 0) + 1; localStorage.setItem('visits', n); } catch { /* private window: this is visit 1 */ } return count(n); }
-  const site = `https://${code}.goatcounter.com`, s = document.createElement('script'); s.async = true; s.dataset.goatcounter = site + '/count'; s.src = 'https://gc.zgo.at/count.js'; document.head.append(s);
-  fetch(site + '/counter/TOTAL.json').then(r => r.json()).then(d => count(+d.count.replace(/\D/g, ''))).catch(() => e.parentNode.remove()); // no answer, no row
+  if (!code) { let n = 1; try { if (localStorage.getItem('notice') === 'yes') { n = (+localStorage.getItem('visits') || 0) + 1; localStorage.setItem('visits', n); } } catch { /* private window: this is visit 1 */ } return count(n); }
+  fetch(`https://${code}.goatcounter.com/counter/TOTAL.json`).then(r => r.json()).then(d => count(+d.count.replace(/\D/g, ''))).catch(() => e.parentNode.remove()); // no answer, no row
 }
 
 /* ---------- start ---------- */
@@ -210,7 +230,7 @@ function begin() {
   lastT = performance.now(); layout(); lastY = scrollY - O; requestAnimationFrame(() => document.documentElement.classList.add('set'));
   visits(); if (still) { advance(P.at.end, 1); document.body.classList.add('still'); } tickClock(); setInterval(tickClock, 1000); fresh(lots); show(); ask();
 }
-addEventListener('scroll', ask, { passive: true });
-let size = [innerWidth, innerHeight], wait; addEventListener('resize', () => { if (innerWidth === size[0] && Math.abs(innerHeight - size[1]) < 170 && innerHeight >= PEN + 78) return; clearTimeout(wait); wait = setTimeout(() => { size = [innerWidth, innerHeight]; layout(); if (!play) { fresh(lots); show(); } }, 120); });
+addEventListener('scroll', ask, { passive: true }); addEventListener('answered', visits); // the notice at the bottom
+let size = [innerWidth, innerHeight], wait; addEventListener('resize', () => { if (innerWidth === size[0] && Math.abs(innerHeight - size[1]) < 170 && innerHeight >= PEN + 78 && $('story').offsetTop === O) return; /* only the bars of a phone moved */ clearTimeout(wait); wait = setTimeout(() => { size = [innerWidth, innerHeight]; layout(); if (!play) { fresh(lots); show(); } }, 120); });
 (document.fonts?.ready ?? Promise.resolve()).then(begin);
 }

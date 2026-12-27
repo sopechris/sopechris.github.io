@@ -44,14 +44,16 @@ def fail(where, what):
 
 with sync_playwright() as p:
     browser = p.chromium.launch()
-    def visit(path, size, **more):
+    def visit(path, size, asks=False, **more):
         phone = size[0] < 700
         page = browser.new_context(viewport={'width': size[0], 'height': size[1]}, is_mobile=phone, has_touch=phone, **more).new_page(); where = f'{path} {size[0]}x{size[1]}'
+        page.route(re.compile(r'https://\w+\.goatcounter\.com/'), lambda r: r.fulfill(json={'count': '1 234'}, headers={'access-control-allow-origin': '*'})) # the check is not a visit
+        if not asks: page.add_init_script("localStorage.setItem('notice', 'no')") # the notice covers what is under it, so it has its own test
         page.on('pageerror', lambda e: fail(where, f'script error: {e}')); page.on('console', lambda m: fail(where, f'console: {m.text}') if m.type == 'error' else None)
         page.on('requestfailed', lambda r: fail(where, f'did not load: {r.url}')); page.goto(BASE + path, wait_until='networkidle'); return page, where
 
     # 1. every internal link leads somewhere
-    seen, todo = {}, ['/']
+    seen, todo = {}, ['/', '/404.html']
     while todo:
         path = todo.pop(); page, where = visit(path, (1280, 720)); seen[path] = set(page.evaluate('[...document.querySelectorAll("[id]")].map(e => e.id)'))
         for href in page.evaluate('[...document.querySelectorAll("a[href]")].map(a => a.getAttribute("href"))'):
@@ -93,6 +95,15 @@ with sync_playwright() as p:
         for i, (up, down) in enumerate(page.evaluate(HOURS, hours)):
             crowd = any(abs(hours[i] - h) < 1.5 for j, h in enumerate(hours) if j != i) # two dots that touch have no middle of their own
             if not (up and down) or (not crowd and abs(up - down) > 1.5): fail(where, f'the alarm of {shown[i]} is not at its hour')
+        page.context.close()
+
+    # 5. the notice fits, its buttons are big enough for a finger, and it goes away. Before the answer, nothing is kept
+    for size in SIZES:
+        page, where = visit('/privacy/', size, asks=True); page.wait_for_timeout(450); box, small = page.evaluate('''[(b => [b.left, b.top, innerWidth - b.right, innerHeight - b.bottom])(document.getElementById('notice').getBoundingClientRect()), [...document.querySelectorAll('#notice button')].some(b => b.offsetWidth < 44 || b.offsetHeight < 44)]''')
+        if min(box) < 0 or small: fail(where, f'the notice does not fit, or its buttons are small: {box}')
+        if page.evaluate('localStorage.length'): fail(where, 'something is kept before the visitor answers')
+        page.click('#notice button >> nth=-1'); page.wait_for_timeout(450) # it slides out
+        if page.is_visible('#notice'): fail(where, 'the notice does not go away')
         page.context.close()
     browser.close()
 print('all good' if not bad else f'{len(bad)} problems'); sys.exit(bool(bad))

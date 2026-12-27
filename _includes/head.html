@@ -1,26 +1,36 @@
 <meta charset="utf-8">
+{%- comment %} Only the files of this site can run, plus the visit counter. GitHub Pages cannot send this as a header {% endcomment %}
+{%- if site.goatcounter %}{% assign gc = site.goatcounter | prepend: " https://" | append: ".goatcounter.com" %}{% endif %}
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'{% if gc %} https://gc.zgo.at{% endif %}; style-src 'self' 'unsafe-inline'; img-src 'self'{{ gc }}; font-src 'self'; connect-src 'self'{{ gc }}; base-uri 'none'; form-action 'none'{% if jekyll.environment == "production" %}; upgrade-insecure-requests{% endif %}">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 {%- assign d = page.description | default: page.subtitle | default: site.description | strip_newlines | strip -%}
 {%- assign canonical = page.url | replace: 'index.html', '' | absolute_url -%}
 {%- if page.url == "/" -%}{%- assign t = site.title | append: ": " | append: site.tagline -%}{%- else -%}{%- assign t = page.seo_title | default: page.title -%}{%- endif -%}
 {%- assign portrait = '/assets/portrait.jpg' | absolute_url -%}{%- assign home = '/' | absolute_url %}
-<title>{{ t | escape }}{% if page.url != "/" %} | {{ site.title }}{% endif %}</title>
+<title>{{ t | escape }}{% if page.url != "/" and t.size < 44 %} | {{ site.title }}{% endif %}</title>
 <meta name="description" content="{{ d | escape }}">
-{% if page.url == "/404.html" %}<meta name="robots" content="noindex">{% else %}<link rel="canonical" href="{{ canonical }}">
+{% if page.url == "/404.html" %}<meta name="robots" content="noindex">
+<meta name="theme-color" content="#22164A">{% else %}<link rel="canonical" href="{{ canonical }}">
 <meta property="og:type" content="{% if page.date %}article{% else %}profile{% endif %}">
 <meta property="og:title" content="{{ t | escape }}">
 <meta property="og:description" content="{{ d | escape }}">
 <meta property="og:url" content="{{ canonical }}">
 <meta property="og:site_name" content="{{ site.title }}">
-<meta property="og:image" content="{{ portrait }}">
-<meta name="twitter:card" content="summary">{% endif %}
+<meta property="og:image" content="{{ '/assets/share.jpg' | absolute_url }}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A chest made of dots, opened at one slice of a CT scan, next to the words: Something fails. How long until someone knows?">
+<meta name="twitter:card" content="summary_large_image">{% endif %}
 <link rel="alternate" type="application/atom+xml" title="{{ site.title }}" href="{{ '/feed.xml' | relative_url }}">
 <link rel="preload" href="{{ '/assets/fonts/barlow-semi-700.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{{ '/assets/fonts/barlow-400.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="{{ '/assets/icon.svg' | relative_url }}" type="image/svg+xml">
+<link rel="icon" href="{{ '/favicon.ico' | relative_url }}" sizes="32x32">
+<link rel="apple-touch-icon" href="{{ '/assets/apple-touch-icon.png' | relative_url }}">
 <link rel="stylesheet" href="{{ '/assets/style.css' | relative_url }}">
+<script src="{{ '/assets/turn.js' | relative_url }}"></script>
 {% if page.url == "/" -%}
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#22164A">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
 {"@type":"WebSite","name":{{ site.title | jsonify }},"url":{{ home | jsonify }}},
@@ -30,4 +40,7 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"BlogPosting","headline":{{ page.title | jsonify }},"alternativeHeadline":{{ t | jsonify }},"description":{{ d | jsonify }},"mainEntityOfPage":{{ canonical | jsonify }},"datePublished":{{ page.date | date_to_xmlschema | jsonify }}{% if page.last_modified_at %},"dateModified":{{ page.last_modified_at | date_to_xmlschema | jsonify }}{% endif %},"author":{"@type":"Person","name":"Christian Dorado","url":{{ home | jsonify }}},"inLanguage":"en"}
 </script>
+{%- endif %}
+{%- if site.goatcounter %}
+<script data-goatcounter="https://{{ site.goatcounter }}.goatcounter.com/count" async src="https://gc.zgo.at/count.v5.js" crossorigin="anonymous" integrity="sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ"></script>
 {%- endif %}

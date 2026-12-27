@@ -59,14 +59,14 @@ const Paper = (() => {
     /* The single pen, before the stream splits */
     function solo(y) {
       const g = clamp(Math.round(y / STEP), 0, N - 1), a = amp[g], hum = fine[g] * W * .024 * (.55 + .45 * a);
-      if (y < at.dots0) return lerp(W * (.5 + clamp(big[g] * .236 * a, -.473, .473)), cloud.x0[0], smooth((y - at.dots0 + 64) / 60));
+      if (y <= at.dots0) { const q = smooth((y - at.dots0 + 140) / 76); return lerp(W * (.5 + clamp(big[g] * .236 * a, -.473, .473)), W / 2 - cloud.slope, q) + hum * q * smooth((at.dots0 - y) / 24); } // it ends where the line through the dots begins
       if (y < at.dots1) return cloud.x0[clamp(Math.floor((y - at.dots0) / (at.dots1 - at.dots0) * cloud.K), 0, cloud.K - 1)];
       if (y < at.pump) return lerp(W / 2 + cloud.slope, W / 2, smooth((y - at.dots1 - 20) / (at.pump - at.dots1 - 60))) + hum * smooth((at.pump - y) / 40);
       if (y < at.tube) return W / 2 + pump.w * .47 * Math.sin((y - at.pump) * .2);
       if (y < at.dry) return tubeX(y) + W * .06 * ring(y);
       return lerp(side, W / 2, smooth((y - at.late - 60) / (at.split - at.late - 84))) + hum * smooth((y - at.dry) / 30) * smooth((Math.abs(y - at.early - 23) - 30) / 30) * smooth((at.split - y) / 40);
     }
-    const inked = y => (y < at.dots0 - 64 || (y >= at.dots1 && y < at.pump) || y >= at.dry); // where the pen leaves a line
+    const inked = y => (y <= at.dots0 || (y >= at.dots1 && y < at.pump) || y >= at.dry); // where the pen leaves a line
 
     /* Many lanes: a tree that doubles, a wide spread, a narrow band beside the slices, and wide again */
     const spreadX = j => W * (.03 + .94 * (j + .5) / n), bandX = j => W * (.70 + .28 * (j + .5) / n);
@@ -171,7 +171,7 @@ const Paper = (() => {
     const nearest = (x, y) => { let best = 0, d = 1e9; for (let j = 0; j < n; j++) { const e = Math.abs(centre(j, y) - x); if (e < d) { d = e; best = j; } } return best; };
     /* A second head prints the slices */
     const head = y => { const s = slices.find(s => Math.abs(y - s.y) < s.h / 2 + 3); return s ? W * (small ? .33 : .335) + W * (small ? .24 : .29) * Math.sin(y * .22) : null; };
-    return { W, H, n, small, head, top, at, amp, N, failLane, pump, side, reach, waits, flagged, slices, spot, draw, dots, ghosts, thread, pens, solo, lane, centre, nearest, INK: C };
+    return { W, H, n, small, head, top, at, amp, N, failLane, pump, side, reach, waits, flagged, slices, spot, first: W / 2 - cloud.slope, draw, dots, ghosts, thread, pens, solo, lane, centre, nearest, INK: C };
   }
 
   /* A textbook detector: is the signal still moving as much as it usually does?

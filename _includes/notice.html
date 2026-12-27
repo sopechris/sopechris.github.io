@@ -1,0 +1,5 @@
+<aside id="notice" aria-label="Notice about cookies" hidden>
+  <p>{% if site.goatcounter %}No cookies. Visits are counted without them.{% else %}No cookies. Can this browser count your visits?{% endif %} <a href="{{ '/privacy/' | relative_url }}">Privacy</a></p>
+  {% if site.goatcounter %}<button data-say="ok">OK</button>{% else %}<button data-say="yes">Yes</button><button data-say="no">No</button>{% endif %}
+</aside>
+<script src="{{ '/assets/notice.js' | relative_url }}"></script>
