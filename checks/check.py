@@ -70,6 +70,7 @@ with sync_playwright() as p:
     for size in SIZES:
         for path in sorted(seen):
             page, where = visit(path, size); page.wait_for_timeout(1900 if path == '/' else 200); end = page.evaluate('document.documentElement.scrollHeight')
+            if path == '/': page.evaluate("scrollTo({top: document.getElementById('story').offsetTop, behavior: 'instant'})"); page.wait_for_timeout(120) # the pen comes in with the paper, below the scan
             if path == '/' and page.evaluate("document.getElementById('arm').getBoundingClientRect().top + 32 > innerHeight"): fail(where, 'the pen is below the screen')
             step = 40 if path == '/' else 300; downs = list(range(0, end - size[1] + step, step)); ups = list(range(end - size[1], 0, -60)) if path == '/' else []
             for y in downs + ups:
