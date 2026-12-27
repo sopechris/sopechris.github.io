@@ -180,6 +180,12 @@ game.addEventListener('keydown', e => {
 });
 const lots = matchMedia('(max-width:699px)').matches ? 24 : 64; $('many').dataset.n = lots; $('many').textContent = `Watch ${lots} signals`; $('one').onclick = e => start(1, !e.detail); $('many').onclick = e => start(lots, !e.detail); // a click with no detail comes from the keyboard
 
+/* ---------- the main buttons lean towards the mouse ---------- */
+if (!still && matchMedia('(hover:hover) and (pointer:fine)').matches) for (const b of document.querySelectorAll('.btn.main')) {
+  b.addEventListener('pointermove', e => { const r = b.getBoundingClientRect(), [x, y = 0] = getComputedStyle(b).translate.split(' ').map(v => parseFloat(v) || 0), lean = (at, size, most) => (clamp(at / size - .5, -.5, .5) * most).toFixed(1); b.style.translate = `${lean(e.clientX - r.left + x, r.width, 12)}px ${lean(e.clientY - r.top + y, r.height, 8)}px`; });
+  b.addEventListener('pointerleave', () => { b.style.translate = ''; });
+}
+
 /* ---------- drawings, the head and the signature ---------- */
 Drawings.fill(document);
 const inside = Drawings.head($('head')), strokes = Drawings.sign($('sign')), sizes = strokes.map(p => p.getTotalLength()), whole = sizes.reduce((s, v) => s + v, 0); let signed = still;

@@ -99,10 +99,10 @@ with sync_playwright() as p:
 
     # 5. the notice fits, its buttons are big enough for a finger, and it goes away. Before the answer, nothing is kept
     for size in SIZES:
-        page, where = visit('/privacy/', size, asks=True); box, small = page.evaluate('''[(b => [b.left, b.top, innerWidth - b.right, innerHeight - b.bottom])(document.getElementById('notice').getBoundingClientRect()), [...document.querySelectorAll('#notice button')].some(b => b.offsetWidth < 44 || b.offsetHeight < 44)]''')
+        page, where = visit('/privacy/', size, asks=True); page.wait_for_timeout(450); box, small = page.evaluate('''[(b => [b.left, b.top, innerWidth - b.right, innerHeight - b.bottom])(document.getElementById('notice').getBoundingClientRect()), [...document.querySelectorAll('#notice button')].some(b => b.offsetWidth < 44 || b.offsetHeight < 44)]''')
         if min(box) < 0 or small: fail(where, f'the notice does not fit, or its buttons are small: {box}')
         if page.evaluate('localStorage.length'): fail(where, 'something is kept before the visitor answers')
-        page.click('#notice button >> nth=-1')
+        page.click('#notice button >> nth=-1'); page.wait_for_timeout(450) # it slides out
         if page.is_visible('#notice'): fail(where, 'the notice does not go away')
         page.context.close()
     browser.close()

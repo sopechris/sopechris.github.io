@@ -47,6 +47,15 @@ the check sees collisions, not ugliness.
 - The Houston card comes first in the work list, with the same type sizes as the other jobs.
 - Short sentences and plain words. No slogans, no filler, no icons for decoration.
 
+## Motion
+
+- Something moves only to answer the visitor, to show where a thing came from, or to explain. Nothing loops for decoration.
+- Changes that the visitor can undo halfway are CSS transitions, never `@keyframes`: a transition turns round from where it is.
+- Buttons go down fast and spring back. The main ones lean towards the mouse, on a computer only.
+- `turn.js` runs in the `<head>`, before the first paint. It tells the browser if the visitor goes in (from the right) or back (from the left),
+  and the title of a note grows from its place on the front page. A browser without view transitions just changes the page.
+- With `prefers-reduced-motion` there is none of this.
+
 ## Facts
 
 - Every number on the site has a public source next to it. No source, no number.
