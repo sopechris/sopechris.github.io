@@ -1,0 +1,38 @@
+---
+layout: reading
+title: Privacy
+seo_title: "Privacy: what this site records"
+description: This site sets no cookies and has no ads. What stays in your browser, what GitHub records, how visits are counted, and how to have your data deleted.
+permalink: /privacy/
+---
+<article>
+  <p class="when">Last changed <time datetime="2026-12-27">27 December 2026</time></p>
+  <h1>Privacy</h1>
+  <p class="lead">No cookies, no ads, and nothing sold. This is all that the site records.</p>
+
+  <h2>Who is responsible</h2>
+  <p>Christian Dorado, Bizkaia, Spain. For anything on this page, write to <a href="mailto:{{ site.author.email }}">{{ site.author.email }}</a>.</p>
+
+  <h2>What stays in your browser</h2>
+  <ul>
+    <li><b>The recording of your visit.</b> How you scroll, when the signal fails and when you find out. It is never sent, and it is gone when you close the page.</li>
+    <li><b>Your answer to the notice</b> at the bottom of the screen, so that it does not ask again.</li>
+    {% unless site.goatcounter %}<li><b>How many times you opened the front page</b>, and only if you said yes. Nobody else sees that number.</li>{% endunless %}
+  </ul>
+  <p>These are kept in the browser’s local storage, not in cookies. You can delete them here:</p>
+  <p class="btns"><button class="btn" id="forget">Delete what this browser keeps</button> <span id="forgot" role="status"></span></p>
+
+  <h2>What GitHub records</h2>
+  <p>The site is on GitHub Pages. GitHub <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">logs the IP address of every visitor</a> for security. I do not receive those addresses. Its <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">privacy statement</a> says what it does with them.</p>
+
+  <h2>How visits are counted</h2>
+  {% if site.goatcounter %}<p>With <a href="https://www.goatcounter.com/help/privacy">GoatCounter</a>, which sets no cookies and keeps nothing in your browser. It adds up the pages opened, the sites that visitors come from, and their browser, system, country, language and screen width. It holds your IP address and the name of your browser in memory for up to eight hours, so that one visit does not count twice. It never writes them to its database. Its servers are in Finland and Germany.</p>
+  <p>I use these totals to see what people read. They cannot be linked to you.</p>{% else %}<p>There is no analytics service on this site.</p>{% endif %}
+  <p>Google Search Console tells me which searches lead here, also as totals. It adds nothing to these pages.</p>
+
+  <h2>If you write to me</h2>
+  <p>Your email arrives in a Gmail inbox, which Google runs. I use it to answer you, and for nothing else. Ask me to delete it and I will. There are no forms on this site.</p>
+
+  <h2>Your rights</h2>
+  <p>You can ask me what I hold about you, and to correct it, delete it or stop using it. If you think I got it wrong, you can complain to the <a href="https://www.aepd.es/en">Spanish Data Protection Agency</a>.</p>
+</article>
