@@ -6,9 +6,10 @@ permalink: /
 <html lang="en">
 <head>
 {% include head.html %}
-<noscript><style>#strip .lab,#gap,#arm,#clock,#visit,#rematch,.odo{display:none}</style></noscript>
+<noscript><style>#slot{background:url({{ '/assets/scan-still.webp' | relative_url }}) 50%/contain no-repeat}#strip .lab,#gap,#arm,#clock,.probe,.made,#plate,#visit,#rematch,.odo{display:none}</style></noscript>
 </head>
 <body>
+<a class="skip" href="#work">Skip to my work</a>
 <nav id="plate" aria-label="Chapters">
   <a href="#noise" aria-current="true"><b>1</b> <span>Noise</span></a><a href="#sensor"><b>2</b> <span>Sensor</span></a><a href="#stream"><b>3</b> <span>Stream</span></a><a href="#model"><b>4</b> <span>Model</span></a><a href="#alert"><b>5</b> <span>Alert</span></a><a href="#work"><span>Work</span></a>
   <i id="needle" aria-hidden="true"></i>
@@ -17,10 +18,26 @@ permalink: /
 <div id="bar"><a href="#top">Christian Dorado</a></div>
 
 <main>
+<header id="top"><div class="hold">
+  <canvas id="scan" data-dots="{{ '/assets/scan.bin' | relative_url }}" data-film="{{ '/assets/scan.webp' | relative_url }}" aria-hidden="true"></canvas>
+  <h1><span class="who"><img src="{{ '/assets/portrait.jpg' | relative_url }}" width="440" height="484" alt=""><span><b>Christian Dorado</b> <span>AI and live data, mostly for health</span></span></span>
+    <span class="say one"><span class="row"><span><i>Something</i></span></span> <span class="row"><span><i>fails.</i></span></span></span>
+    <span class="say two"><span class="row"><span><i>How</i></span> <span><i>long</i></span></span> <span class="row"><span><i>until</i></span></span> <span class="row"><span><i>someone</i></span></span> <span class="row"><span><i>knows?</i></span></span></span></h1>
+  <nav class="ways" aria-label="Links"><a href="{{ '/cv/' | relative_url }}">CV</a> <a href="https://github.com/sopechris"><img src="{{ '/assets/github.svg' | relative_url }}" width="20" height="20" alt="">GitHub</a> <a href="https://www.linkedin.com/in/christiandorado/"><img src="{{ '/assets/linkedin.svg' | relative_url }}" width="18" height="20" alt="">LinkedIn</a> <a href="mailto:cdoradocerrato@gmail.com">Email</a></nav>
+  <div id="slot"></div>
+  <p class="lead">I’m a physicist. I use <b>machine learning on <span class="nb">real-time</span> data</b> to close that gap. In Houston we did it for insulin pumps, and <b>DEKA acquired the technology</b>.</p>
+  <div class="probe">
+    <p id="hint"><b>I hid a spot in one lung.</b> <span class="mouse">Move the cursor to go through the scan. Click when you see it.</span><span class="touch">Slide your finger sideways to go through the scan. Tap when you see it.</span></p>
+    <p id="told" role="status"></p>
+    <input id="dial" type="range" min="186" max="392" value="289" aria-label="Slice of the scan"><button id="seen" class="sr">I see it</button>
+    <p id="tag" aria-hidden="true">Slice <b>289</b> of 543</p>
+  </div>
+  <p class="fine">A real CT scan, from <a href="https://zenodo.org/records/10047292">public data</a> (TotalSegmentator, CC&nbsp;BY&nbsp;4.0). <span class="made">The spot is made up.</span></p>
+</div></header>
+
 <div id="story">
   <div id="strip" aria-hidden="true">
     <canvas id="dots"></canvas>
-    <p class="lab hint wide" data-k="hint">This line is your visit. Scroll&nbsp;faster and it shakes.</p>
     <p class="lab wide" data-k="axisx">predicted →</p>
     <p class="lab wide" data-k="axisy">measured ↓</p>
     <p class="lab note wide" data-k="cloud">One dot per molecule. Drawn to the correlation the model reached, 0.75.</p>
@@ -42,26 +59,13 @@ permalink: /
     <p class="lab note wide" data-k="drawn2">Real slices, made&#8209;up finding</p>
   </div>
 
-  <header id="top" class="scene">
+  <section id="start" class="scene">
     <div class="txt">
-      <h1><span class="name"><img src="{{ '/assets/portrait.jpg' | relative_url }}" width="440" height="484" alt="" fetchpriority="high"><span>Christian Dorado <b>AI and live data, mostly&nbsp;for&nbsp;health</b></span></span> Something fails. <br>How long until <br>someone knows?</h1>
-      <p class="lead">I’m a physicist. I use <b>machine learning on real&#8209;time data</b> to close that gap. In Houston we did it for insulin pumps, and <b>DEKA acquired the technology</b>.</p>
-      <nav class="keys" aria-label="Links">
-        <a href="{{ '/cv/' | relative_url }}"><svg viewBox="0 0 48 48" data-d="cv" aria-hidden="true"></svg><b>CV</b><span>Web and PDF</span></a>
-        <a href="https://github.com/sopechris"><img src="{{ '/assets/github.svg' | relative_url }}" width="38" height="38" alt=""><b>GitHub</b><span>Code and thesis</span></a>
-        <a href="https://www.linkedin.com/in/christiandorado/"><img src="{{ '/assets/linkedin.svg' | relative_url }}" width="33" height="38" alt=""><b>LinkedIn</b><span>Jobs and dates</span></a>
-        <a href="mailto:cdoradocerrato@gmail.com"><svg viewBox="0 0 48 48" data-d="mail" aria-hidden="true"></svg><b>Email</b><span>Write to me</span></a>
-      </nav>
-      <p class="meta tight">The line on the right is your visit. Scroll faster and it shakes.</p>
-      <ul class="ahead" aria-label="What comes next">
-        <li><a href="#noise"><svg viewBox="0 0 120 76" data-d="molecules" aria-hidden="true"></svg>175 molecules</a></li>
-        <li><a href="#sensor"><svg viewBox="0 0 120 76" data-d="device" aria-hidden="true"></svg>An insulin pump</a></li>
-        <li><a href="#stream"><svg viewBox="0 0 120 76" data-d="tree" aria-hidden="true"></svg>64 sensors</a></li>
-        <li><a href="#model"><svg viewBox="0 0 120 76" data-d="scan" aria-hidden="true"></svg>A CT scan</a></li>
-        <li><a href="#alert"><svg viewBox="0 0 120 76" data-d="lamp" aria-hidden="true"></svg>An alarm</a></li>
-      </ul>
+      <h2>This line is your&nbsp;visit.</h2>
+      <p class="lead">Scroll faster and it shakes.</p>
+      <p class="tight">I’m a physicist. I use <b>machine learning on <span class="nb">real-time</span> data</b> to close that gap. In Houston we did it for insulin pumps, and <b>DEKA acquired the technology</b>.</p>
     </div>
-  </header>
+  </section>
 
   <section id="noise" class="scene">
     <div class="txt">
@@ -207,6 +211,7 @@ permalink: /
       <h3>Your visit, on paper</h3>
       <dl>
         <div><dt>{% if site.goatcounter %}Visit no.{% else %}Your visit no.{% endif %}</dt><dd class="odo"{% if site.goatcounter %} data-code="{{ site.goatcounter }}"{% endif %}></dd></div>
+        <div id="r-spot" hidden><dt>You found the spot in</dt><dd></dd></div>
         <div><dt>Time on this page</dt><dd id="r-time">0:00</dd></div>
         <div><dt>Signals watched</dt><dd id="r-n">64</dd></div>
         <div><dt>Signals lost</dt><dd>1</dd></div>
@@ -224,6 +229,7 @@ permalink: /
 <p id="clock" aria-hidden="true"></p>
 <p id="count" aria-hidden="true"></p>
 <p id="toast" role="status"></p>
+<script src="{{ '/assets/scan.js' | relative_url }}"></script>
 <script src="{{ '/assets/ct.js' | relative_url }}"></script>
 <script src="{{ '/assets/paper.js' | relative_url }}"></script>
 <script src="{{ '/assets/drawings.js' | relative_url }}"></script>
