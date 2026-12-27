@@ -9,8 +9,8 @@ const TILE = 900, born = performance.now(), clock = () => performance.now() - bo
 const secs = ms => { const s = Math.max(1, Math.round(ms / 1000)); return s < 60 ? `${s}\u00a0s` : `${Math.floor(s / 60)}\u00a0min\u00a0${s % 60}\u00a0s`; };
 const mmss = ms => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 
-let P, W = 0, vh = 0, PEN = 0, pv = 0, dpr = 1, tiles = [], left = 0, far = 0, firstPen = 0, shape = '';
-let lastY = 0, lastT = 0, speed = 0, moved = 0, asked = false, introEnd = 0, chapter = -1, stops = [], lastDots = NaN;
+let P, W = 0, vh = 0, PEN = 0, pv = 0, O = 0, dpr = 1, tiles = [], left = 0, far = 0, shape = '';
+let lastY = 0, lastT = 0, speed = 0, moved = 0, asked = false, chapter = -1, stops = [], lastDots = NaN;
 let tFail = null, tDet = null, tKnown = null, tCaught = null; // ms since the page opened
 const waits = [...strip.querySelectorAll('.wait')], hours = waits.map(e => { const [h, m] = e.firstElementChild.textContent.split(' h '); return +h + m / 60; }); // "3 h 56" is 3.93
 const log = []; // how fast the visitor was scrolling, for the last chart
@@ -21,9 +21,10 @@ const canvas = (cv, w, h) => { cv.width = Math.round(w * dpr); cv.height = Math.
 
 function layout() {
   const old = P, h = id => $(id).offsetHeight; W = strip.clientWidth; vh = innerHeight; dpr = Math.min(devicePixelRatio || 1, 2);
-  P = Paper.make(W, { hero: h('top'), noise: h('noise'), sensor: h('sensor'), stream: h('stream'), model: h('model') }, hours);
+  P = Paper.make(W, { hero: h('start'), noise: h('noise'), sensor: h('sensor'), stream: h('stream'), model: h('model') }, hours);
   if (old) { for (let g = 0; g < P.N; g++) P.amp[g] = old.amp[Math.round(g * (old.N - 1) / (P.N - 1))]; far = Math.floor(far / old.at.end * P.at.end / STEP) * STEP; }
-  PEN = Math.round(Math.max(Math.min(vh * .775, vh - 120), Math.min(320, vh - 78))); /* a phone on its side can be 280 px high */ if (!introEnd) pv = PEN; firstPen = firstPen || PEN; left = strip.getBoundingClientRect().left;
+  PEN = Math.round(Math.max(Math.min(vh * .775, vh - 120), Math.min(320, vh - 78))); /* a phone on its side can be 280 px high */ O = $('story').offsetTop; /* the paper starts below the scan */ left = strip.getBoundingClientRect().left;
+  strip.dataset.start = P.solo(0); dispatchEvent(new Event('paper')); // where the dots of the scan have to arrive
   tiles.forEach(c => c.remove()); tiles = [];
   for (let k = 0; k * TILE < P.at.end; k++) { const c = document.createElement('canvas'); canvas(c, W, Math.min(TILE, P.at.end - k * TILE)); c.style.top = k * TILE + 'px'; strip.insertBefore(c, dotCv); tiles.push(c); }
   const a = P.at; onTiles(a.slices, a.spread0, c => P.ghosts(c, a.slices, a.spread0));
@@ -39,7 +40,7 @@ function pin() { for (const t of document.querySelectorAll('.scene .txt')) { t.s
 const notes = {};
 function place() {
   const a = P.at, s = P.small, tight = matchMedia('(max-width:1099px)').matches, set = (k, x, y, on, right) => { const e = strip.querySelector(`[data-k=${k}]`); e.style.top = y + 'px'; e.style.left = right ? 'auto' : x + 'px'; e.style.right = right ? W - x + 'px' : 'auto'; notes[k] = { e, on: on ?? y + e.offsetHeight - 14 }; }; // a text shows once the arm is below it
-  set('hint', 12, firstPen + 48, 0); set('axisx', 12, a.dots0 - 56); set('axisy', 12, a.dots0 - 32); set('cloud', 12, a.dots1 + 26);
+  set('axisx', 12, a.dots0 - 56); set('axisy', 12, a.dots0 - 32); set('cloud', 12, a.dots1 + 26);
   /* The pump. Texts start beside the tube, and the block falls on a line of the paper: from there, a big square is a night of eight hours */
   const x = P.side + P.reach, up = s ? 8 : 11, names = matchMedia('(min-width:1280px)').matches; strip.style.backgroundPositionY = a.blocked % 100 + 'px'; $('nights').style.top = a.blocked + 'px';
   set('blocked', x, a.blocked + (s ? 3 : 5), a.blocked); set('real', W * .54, a.tube + 8); set('never', x, a.last + (s ? 13 : 16));
@@ -61,18 +62,18 @@ function advance(to, hard) {
 /* ---------- one frame, only when something moves ---------- */
 const ask = () => { if (!asked) { asked = true; requestAnimationFrame(frame); } };
 function frame(now) {
-  asked = false; const y = Math.max(0, scrollY), dt = clamp(now - lastT, 8, 100), v = Math.abs(y - lastY) / dt, a = P.at; lastT = now; lastY = y;
+  asked = false; const y = scrollY - O, dt = clamp(now - lastT, 8, 100), v = Math.abs(y - lastY) / dt, a = P.at; lastT = now; lastY = y;
   speed += (v - speed) * (1 - Math.exp(-dt / 90));
-  if (introEnd) { const t = 1 - (introEnd - now) / 1500; pv = lerp(110, PEN, 1 - (1 - clamp(t)) ** 3); if (t >= 1) { introEnd = 0; pv = PEN; } }
-  const pen = y + pv, fresh = far === 0 || introEnd;
+  pv = Math.max(PEN, 46 - y); // the pen comes up with the edge of the paper and stays at its height
+  const pen = y + pv, fresh = far === 0;
   if (speed > .02 && (!log.length || clock() - log.at(-1)[0] > 60)) log.push([clock(), speed]);
   advance(pen, fresh || pen - far > vh * 1.5 ? 1 : clamp(.5 + speed * .32, .5, 2.1));
   if (tFail === null && pen >= a.fail) { tFail = clock(); broken = true; }
   if (tKnown === null && pen >= a.end) confess();
   const d = clamp(pen, a.dots0 - 20, a.dots1 + 340); if (d !== lastDots) { lastDots = d; dc.setTransform(dpr, 0, 0, dpr, 0, 0); dc.clearRect(0, 0, W, dotCv.height); dc.translate(0, 16 - a.dots0); P.dots(dc, still ? 1e6 : pen, still ? 1e6 : far); }
-  for (const k in notes) notes[k].e.classList.toggle('on', k === 'hint' ? !introEnd && far < firstPen + 44 : far >= notes[k].on);
+  for (const k in notes) notes[k].e.classList.toggle('on', far >= notes[k].on);
   drawArm(pen, now); index(pen, y); readout(pen); later(y);
-  if (y !== shape) { shape = y; moved = now; } if (!still && (introEnd || now - moved < 5000) && pen < a.end + 200) ask();
+  if (y !== shape) { shape = y; moved = now; } if (!still && now - moved < 5000 && pen < a.end + 200) ask();
 }
 function drawArm(pen, now) {
   const a = P.at, off = smooth((pen - a.end) / 170) * (armCv.width / dpr + 40); const up = far - pen > 70; armCv.style.opacity = up ? .16 : 1; armCv.style.transform = `translateY(${pv}px)`;
@@ -90,12 +91,12 @@ function readout(pen) {
   else if (pen > a.blocked && pen < a.dry) { const mute = P.waits.filter(w => pen < w.y).length; t = `hour ${Math.floor((pen - a.blocked) / HOUR)}${P.small ? '' : `, ${mute ? `${mute} of ${P.waits.length}` : 'one run'} still silent`}`; }
   else if (pen > a.split - 60 && pen < a.band0) { const n = P.pens(Math.max(pen, a.split - 1)).length; t = `${n} sensor${n > 1 ? 's' : ''}`; }
   else if (pen > a.slices && pen < a.spread0) { const n = P.slices.filter(s => pen > s.y - s.h / 2).length; t = `${P.small ? '' : 'slice '}${Math.max(1, n)} of ${P.slices.length}`; }
-  if (far - pen > 70) t = ''; if (t && e.textContent !== t) e.textContent = t; e.classList.toggle('on', !!t); $('clock').style.opacity = far - pen > 70 || tKnown !== null || introEnd || (P.W < 380 && t) ? 0 : 1;
+  if (far - pen > 70) t = ''; if (t && e.textContent !== t) e.textContent = t; e.classList.toggle('on', !!t); $('clock').style.opacity = far - pen > 70 || tKnown !== null || pv > PEN || (P.W < 380 && t) ? 0 : 1;
 }
 /* The needle on the scale plate says where you are */
 const items = [...document.querySelectorAll('#plate a')];
 function index(pen, y) {
-  const t = P.top, from = [0, t.sensor, t.stream, t.model, t.end, $('work').offsetTop], bottom = document.documentElement.scrollHeight - vh + pv, i = Math.max(0, from.findLastIndex(v => pen >= v));
+  const t = P.top, from = [0, t.sensor, t.stream, t.model, t.end, $('work').offsetTop - O], bottom = document.documentElement.scrollHeight - O - vh + pv, i = Math.max(0, from.findLastIndex(v => pen >= v));
   if (i !== chapter) { chapter = i; items.forEach((e, k) => (k === i ? e.setAttribute('aria-current', 'true') : e.removeAttribute('aria-current'))); stops = items.map(e => [e.offsetLeft, e.offsetWidth]); }
   const f = clamp((pen - from[i]) / ((from[i + 1] ?? bottom) - from[i])); $('needle').style.transform = `translateX(${stops[i][0] + f * stops[i][1]}px)`;
 }
@@ -179,7 +180,7 @@ function write(t0) {
   });
 }
 function later(y) { // what happens after the recording ends
-  document.body.classList.toggle('after', y > P.at.end + 40); if (still) return;
+  document.body.classList.toggle('before', y < -70); document.body.classList.toggle('after', y > P.at.end + 40); if (still) return;
   const h = $('head').getBoundingClientRect(); if (h.top < vh && h.bottom > 0) inside.style.strokeDashoffset = 1 - clamp((vh * .92 - h.top) / (vh * .55 + h.height * .3));
   if (!signed && $('sign').getBoundingClientRect().bottom < vh - 8) { signed = true; write(performance.now()); }
 }
@@ -203,11 +204,11 @@ function visits() {
 
 /* ---------- start ---------- */
 /* the last sheet: what this visit looked like */
-const report = () => { $('r-n').textContent = P.n; $('r-det').textContent = `${(tDet ?? 1.3).toFixed(1)}\u00a0s`; if (tKnown === null) return; $('r-how').textContent = tCaught === null ? 'You found out in' : 'You saw it in'; $('r-you').textContent = secs(tCaught ?? tKnown - tFail); };
+const report = () => { const spot = $('top').dataset.found; if (spot) { $('r-spot').hidden = false; $('r-spot').lastElementChild.textContent = secs(spot * 1000); } $('r-n').textContent = P.n; $('r-det').textContent = `${(tDet ?? 1.3).toFixed(1)}\u00a0s`; if (tKnown === null) return; $('r-how').textContent = tCaught === null ? 'You found out in' : 'You saw it in'; $('r-you').textContent = secs(tCaught ?? tKnown - tFail); };
 const tickClock = () => { const t = clock(); $('r-time').textContent = mmss(t); if (tKnown !== null) report(); $('clock').textContent = mmss(t) + (P && !P.small && t < 25000 ? ' on this page' : ''); }; 
 function begin() {
-  lastY = scrollY; lastT = performance.now(); if (!still && scrollY < 20 && !location.hash) { introEnd = performance.now() + 1500; pv = 110; } layout(); requestAnimationFrame(() => document.documentElement.classList.add('set'));
-  visits(); if (still) { advance(P.at.end, 1); document.body.classList.add('still'); } if (still || !introEnd) pv = PEN; tickClock(); setInterval(tickClock, 1000); fresh(lots); show(); ask();
+  lastT = performance.now(); layout(); lastY = scrollY - O; requestAnimationFrame(() => document.documentElement.classList.add('set'));
+  visits(); if (still) { advance(P.at.end, 1); document.body.classList.add('still'); } tickClock(); setInterval(tickClock, 1000); fresh(lots); show(); ask();
 }
 addEventListener('scroll', ask, { passive: true });
 let size = [innerWidth, innerHeight], wait; addEventListener('resize', () => { if (innerWidth === size[0] && Math.abs(innerHeight - size[1]) < 170 && innerHeight >= PEN + 78) return; clearTimeout(wait); wait = setTimeout(() => { size = [innerWidth, innerHeight]; layout(); if (!play) { fresh(lots); show(); } }, 120); });
