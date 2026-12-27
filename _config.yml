@@ -35,6 +35,7 @@ defaults:
     values: { sitemap: false }
 
 exclude:
+  - art/
   - CLAUDE.md
   - CLAUDE.local.md
   - Gemfile

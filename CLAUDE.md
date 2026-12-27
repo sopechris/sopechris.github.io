@@ -17,8 +17,13 @@ the check sees collisions, not ugliness.
 
 ## How the front page works
 
+- `#top` is the opening: a real CT scan (`scan.js`, plain WebGL) that opens at the height of the cursor. On touch a sideways
+  drag does it, and up and down stays for scrolling. `#dial` and `#seen` do the same from the keyboard. The spot in the lung
+  is made up, painted by the shader and not in the scan. `.hold` stays on the screen for 65 svh while the dots become the
+  line that the pen goes on with. Without WebGL or script there is a still picture.
 - `#story` holds five scenes. Texts are `position: sticky` on the left; the paper `#strip` runs down the right
   on canvas tiles of 900 px. Scroll drives the pen. It is never blocked, slowed or snapped.
+- The paper starts below the opening: `O` in `page.js` is where. The pen rides up with its edge, then keeps its height.
 - `paper.js` works in paper coordinates and has no DOM: `Paper.make(width, heights)` returns where everything
   sits (`at`) and draws any stretch between two heights. `page.js` decides when.
 - In the pump scene the paper is a clock, 12.5 px an hour, so a big square is a night of eight hours. The hours come
