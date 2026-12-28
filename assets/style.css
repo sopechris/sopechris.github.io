@@ -172,7 +172,7 @@ footer{grid-column:1/-1;margin-top:72px;font-size:16px}.legal{white-space:nowrap
 /* the page that is not there */
 .lost{background:var(--night);color:#fff}.lost main{min-height:100vh;min-height:100svh;display:grid;grid-template-rows:auto auto minmax(150px,1fr) auto;padding:26px max(24px,(100vw - 1240px)/2) 24px}.lost .name{font:700 23px/1.1 var(--head);text-decoration:none;justify-self:start;padding:10px 0}
 .gone{margin-top:8vh;display:grid;gap:22px;justify-items:start}.gone h1{font-size:clamp(42px,min(8.4vw,17vh),124px);line-height:.92;text-wrap:balance}.gone .lead{min-height:2.84em}
-#flat{display:block;width:100vw;margin-left:calc(50% - 50vw);height:100%;min-height:150px;max-height:340px;margin-top:20px;align-self:center;fill:none;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}#flat path{vector-effect:non-scaling-stroke}.lost nav{display:flex;gap:4px 28px;font-size:18px}.lost nav a{padding:12px 0}
+#flat{display:block;width:100vw;margin-left:calc(50% - 50vw);height:100%;min-height:150px;max-height:340px;margin-top:20px;align-self:center;fill:none;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}#flat path{vector-effect:non-scaling-stroke}.lost nav{display:flex;flex-wrap:wrap;gap:4px 28px;font-size:18px}.lost nav a{padding:12px 0}
 
 @media(max-width:1439px){#plate a{font-size:14px}}
 @media(max-width:1240px){#stamps{grid-template-columns:repeat(2,minmax(0,1fr))}}
