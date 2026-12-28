@@ -217,7 +217,8 @@ function count(n) {
   }
 }
 function visits() {
-  const e = document.querySelector('.odo'), code = e.dataset.code;
+  const e = document.querySelector('.odo'); if (!e) return; // the counter gave no answer before, and the row is gone
+  const code = e.dataset.code;
   if (!code) { let n = 1; try { if (localStorage.getItem('notice') === 'yes') { n = (+localStorage.getItem('visits') || 0) + 1; localStorage.setItem('visits', n); } } catch { /* private window: this is visit 1 */ } return count(n); }
   fetch(`https://${code}.goatcounter.com/counter/TOTAL.json`).then(r => r.json()).then(d => count(+d.count.replace(/\D/g, ''))).catch(() => e.parentNode.remove()); // no answer, no row
 }
